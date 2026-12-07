@@ -35,7 +35,7 @@ JSON 형식의 주문 내역으로부터 주문 배송 정보를 분리하고,
 발송일시가 조회 기간에 해당하는 데이터만 DuckDB 테이블에 남긴다.
 
 ## 적재(Load)
-데이터를 BigQuery/Postgres 테이블 끝에 추가한다.
+데이터를 BigQuery/Postgres 테이블과 MERGE 문으로 병합해 최신 데이터를 덮어쓴다.
 """
 
 from airflow.sdk import DAG, task
@@ -55,7 +55,7 @@ with DAG(
     tags = [
         "priority:high", "platform:cafe24", "objective:delivery", "credentials:api-key",
         "schedule:none", "time:morning", "time:afternoon", "time:night",
-        "write:append", "upstream:dagrun"
+        "write:merge", "upstream:dagrun"
     ],
 ) as dag:
 
@@ -98,11 +98,12 @@ with DAG(
             start_datetime: str,
             end_datetime: str,
             tables: dict[str, str],
+            merge: dict[str, dict],
             **kwargs
         ) -> dict:
         from linkmerce.common.load import DuckDBConnection
         from linkmerce.api.cafe24.api import order
-        from dual_load import load_table_from_duckdb
+        from dual_load import merge_table_from_duckdb
         source = "cafe24_order_delivery"
 
         with DuckDBConnection(tzinfo="Asia/Seoul") as conn:
@@ -118,9 +119,11 @@ with DAG(
                 return_type = "none",
             )
 
+            partitions = conn.unique(source, "DATE(order_dt)")
+
             return {
                 "context": {
-                    "partitions": sorted(map(str, conn.unique(source, "DATE(order_dt)"))),
+                    "partitions": sorted(map(str, partitions)),
                 },
                 "params": {
                     "mall_id": mall_id,
@@ -128,10 +131,13 @@ with DAG(
                     "end_datetime": end_datetime,
                     "date_type": "shipbegin_date",
                 },
-                "result": load_table_from_duckdb(
+                "result": merge_table_from_duckdb(
                     connection = conn,
                     source_table = source,
                     target_table = tables["table"],
+                    **merge["table"],
+                    where_clause = conn.expr_datetime_range("T.order_dt", partitions),
+                    execute = bool(partitions),
                 )
             }
 
