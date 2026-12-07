@@ -37,7 +37,7 @@ class _MasterReport(SearchAdGfa):
         반복 요청 작업 작업의 진행도를 출력하는 `tqdm`에 전달할 매개변수
     """
 
-    report_type: Literal["Campaign", "AdSet", "Creative"]
+    report_type: Literal["Campaign", "AdSet", "AssetGroup", "Creative"]
     method = "GET"
     max_page_size = 100
     page_start = 0
@@ -55,7 +55,7 @@ class Campaign(_MasterReport):
     """네이버 성과형 디스플레이 광고 캠페인 목록을 조회하는 클래스.
 
     - **Menu**: 디스플레이 광고 > 광고 관리
-    - **API**: https://ads.naver.com/apis/gfa/v1/adAccounts/{account_no}/campaigns
+    - **API**: https://ads.naver.com/apis/gfa/v1.1/adAccounts/{account_no}/campaigns
     - **Referer**: https://ads.naver.com/manage/ad-accounts/{account_no}/da/campaigns-by/{campaign_type}
 
     Attributes
@@ -83,7 +83,7 @@ class Campaign(_MasterReport):
     """
 
     report_type = "Campaign"
-    version = "v1.2"
+    version = "v1.1"
     path = "/campaigns"
 
     @_MasterReport.with_session
@@ -140,7 +140,7 @@ class AdSet(_MasterReport):
     """네이버 성과형 디스플레이 광고 그룹 목록을 조회하는 클래스.
 
     - **Menu**: 디스플레이 광고 > 광고 관리 > 캠페인
-    - **API**: https://ads.naver.com/apis/gfa/v1/adAccounts/{account_no}/adSets
+    - **API**: https://ads.naver.com/apis/gfa/v1.2/adAccounts/{account_no}/adSets
     - **Referer**: https://ads.naver.com/manage/ad-accounts/{account_no}/da/dashboard/campaign/{campaign_id}
 
     Attributes
@@ -244,6 +244,99 @@ class AdSet(_MasterReport):
             "N_INSTREAM": "네이버+ > 인스트림", "NW_SMARTCHANNEL": "네이버 퍼포먼스 네트워크 > 스마트채널",
             "NW_FEED": "네이버 퍼포먼스 네트워크 > 피드", "NW_BANNER": "네이버 퍼포먼스 네트워크 > 서비스 통합"
         }
+
+
+class AssetGroup(_MasterReport):
+    """네이버 성과형 디스플레이 광고 애셋 그룹 목록을 조회하는 클래스.
+
+    - **Menu**: 디스플레이 광고 > 광고 관리 > 캠페인(ADVoost 쇼핑)
+    - **API**: https://ads.naver.com/apis/pmax/v1/adAccounts/{account_no}/assetGroups/search
+    - **Referer**: https://ads.naver.com/manage/ad-accounts/{account_no}/da/dashboard/campaign/{campaign_id}
+
+    Attributes
+    ----------
+    **NOTE** 인스턴스 생성 시 `cookies` 인자로 로그인 쿠키 문자열을 반드시 전달해야 한다.
+
+    **NOTE** 인스턴스 생성 시 `configs` 인자로 아래 설정값들을 반드시 전달해야 한다.
+
+    account_no: int | str
+        성과형 디스플레이 광고 계정 번호
+
+    **NOTE** 인스턴스 생성 시 `options` 인자로 `PaginateAll` Task 옵션을 전달할 수 있다.
+
+    request_delay: float | int | tuple[int, int]
+        페이지 요청 간 대기 시간(초). 기본값은 `0.3`
+    tqdm_options: dict | None
+        페이지 순회 작업의 진행도를 출력하는 `tqdm`에 전달할 매개변수
+
+    **NOTE** 인스턴스 생성 시 `options` 인자로 `RequestEachPages` Task 옵션을 전달할 수 있다.
+
+    request_delay: float | int | tuple[int, int]
+        애셋 그룹 상태별 요청 간 대기 시간(초). 기본값은 `0.3`
+    tqdm_options: dict | None
+        반복 요청 작업 작업의 진행도를 출력하는 `tqdm`에 전달할 매개변수
+    """
+
+    method = "POST"
+    report_type = "AssetGroup"
+    api_type = "pmax"
+    version = "v1"
+    path = "/assetGroups/search"
+    page_start = 1
+
+    @_MasterReport.with_session
+    def extract(
+            self,
+            campaign_id: int | str | Sequence[int | str],
+            status: Sequence[Literal["ALL", "ENABLED", "PAUSED", "REMOVED"]] = ["ALL", "REMOVED"],
+            **kwargs
+        ) -> list[dict]:
+        """애셋 그룹 목록을 상태별로 조회해 JSON 형식으로 반환한다.
+
+        Parameters
+        ----------
+        campaign_id: int | str | Sequence[int | str]
+            캠페인 ID. 단일 값 또는 배열을 입력한다.
+        status: Sequence[str]
+            애셋 그룹 상태 목록
+                - `"ALL"`: 모든 상태
+                - `"ENABLED"`: 운영가능(ON)
+                - `"PAUSED"`: 운영가능(OFF)
+                - `"REMOVED"`: 삭제
+
+        Returns
+        -------
+        list[dict]
+            애셋 그룹 목록
+        """
+        campaign_ids = [str(campaign_id)] if isinstance(campaign_id, (int, str)) else list(map(str, campaign_id))
+        return (self.request_each_pages(self.request_json_safe)
+                .partial(account_no=self.account_no, campaign_id=campaign_ids)
+                .expand(status=status)
+                .all_pages(self.count_total, self.max_page_size, self.page_start)
+                .run())
+
+    def build_request_json(
+            self,
+            campaign_id: list[str],
+            status: Literal["ALL", "ENABLED", "PAUSED", "REMOVED"],
+            page: int = 1,
+            page_size: int = 100,
+            **kwargs
+        ) -> dict:
+        return {
+            "campaignIds": campaign_id,
+            "campaignPeriodStatuses": ["ACTIVE", "PENDING", "EXPIRED"],
+            "page": int(page),
+            "size": int(page_size),
+            "sort": [{"field": "ASSET_GROUP_ID", "order": "DESC"}],
+            "statuses": (list(self.status.keys()) if status == "ALL" else [status]),
+        }
+
+    @property
+    def status(self) -> dict[str, str]:
+        """애셋 그룹 상태 코드와 한글명 매핑을 반환한다."""
+        return {"ENABLED": "운영가능(ON)", "PAUSED": "운영가능(OFF)"}
 
 
 class Creative(_MasterReport):

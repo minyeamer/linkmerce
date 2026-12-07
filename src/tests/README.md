@@ -511,10 +511,14 @@ searchad/
         │   └── Campaign(DuckDBTransformer)::transform >> json
         ├── AdSet(_MasterReport)::extract
         │   └── AdSet(DuckDBTransformer)::transform >> json
+        ├── AssetGroup(_MasterReport)::extract
+        │   └── AssetGroup(DuckDBTransformer)::transform >> json
         ├── Creative(_MasterReport)::extract
         │   └── Creative(DuckDBTransformer)::transform >> json
         └── PerformanceReport(SearchAdGfa)::extract
             ├── CampaignReport(DuckDBTransformer)::transform
+            │   └── ZipCsvTransformer(ExcelTransformer)::transform
+            ├── AssetGroupReport(DuckDBTransformer)::transform
             │   └── ZipCsvTransformer(ExcelTransformer)::transform
             └── CreativeReport(DuckDBTransformer)::transform
                 └── ZipCsvTransformer(ExcelTransformer)::transform

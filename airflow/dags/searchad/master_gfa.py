@@ -1,11 +1,11 @@
 """
-# 네이버 성과형 디스플레이 광고 캠페인/광고 그룹/소재 ETL 파이프라인
+# 네이버 성과형 디스플레이 광고 캠페인/광고 그룹/애셋 그룹/소재 ETL 파이프라인
 
 ## 인증(Credentials)
 성과형 디스플레이 광고 계정을 보유한 네이버 계정의 로그인 쿠키가 필요하다.
 
 ## 추출(Extract)
-계정별 캠페인 목록, 광고 그룹 목록, 소재 목록을 수집한다.
+계정별 캠페인 목록, 광고 그룹 목록, 애셋 그룹 목록, 소재 목록을 수집한다.
 
 ## 변환(Transform)
 JSON 형식의 응답 본문을 파싱하여 DuckDB 테이블에 적재한다.
@@ -32,7 +32,7 @@ with DAG(
     doc_md = __doc__,
     tags = [
         "priority:medium", "platform:searchad", "objective:ads", "credentials:cookies",
-        "schedule:weekdays", "time:morning", "write:merge", "plugin:dbt", "status:disabled"
+        "schedule:weekdays", "time:morning", "write:merge", "plugin:dbt"
     ],
 ) as dag:
 
@@ -53,10 +53,17 @@ with DAG(
     def etl_searchad_master_gfa(credentials: dict, configs: dict, **kwargs) -> dict:
         from airflow_utils import format_datetime, today
         from linkmerce.utils.date import date_range
-        types = ["campaign", "adset", "creative"]
-        partitions = date_range(format_datetime(kwargs, subdays=1), str(today().date()))
-        context = {"context": {"partitions": partitions}}
-        return context | {api_type: main(api_type, **credentials, **configs) for api_type in types}
+        return {
+            "context": {
+                "partitions": date_range(format_datetime(kwargs, subdays=1), str(today().date())),
+            },
+            "results": {
+                "campaign": (cmp := main("campaign", **credentials, **configs)),
+                "adset": main("adset", **credentials, **configs),
+                "asset_group": main("asset_group", **credentials, campaign_id=cmp["context"]["campaign_id"], **configs),
+                "creative": main("creative", **credentials, **configs),
+            }
+        }
 
     def main(
             api_type: str,
@@ -71,25 +78,35 @@ with DAG(
         from importlib import import_module
         import logging
         extract = getattr(import_module("linkmerce.api.searchad.gfa"), api_type)
-        status = [("RUNNABLE" if api_type == "campaign" else "ALL"), "DELETED"]
         source = f"searchad_{api_type}_gfa"
+
+        params = {
+            "account_no": account_no,
+            **({"campaign_id": kwargs["campaign_id"]} if api_type == "asset_group" else dict()),
+            "status": [
+                ("RUNNABLE" if api_type == "campaign" else "ALL"),
+                ("REMOVED" if api_type == "asset_group" else "DELETED"),
+            ]
+        }
 
         with DuckDBConnection(tzinfo="Asia/Seoul") as conn:
             extract(
-                account_no = account_no,
+                **params,
                 cookies = cookies,
-                status = status,
                 connection = conn,
                 progress = False,
                 return_type = "none",
             )
             logging.info(f"[{account_no}] request completed for downloading the {api_type} list")
 
+            if api_type == "campaign":
+                context = {"campaign_id": conn.fetch_values(f"SELECT campaign_id FROM {source}", axis=1)}
+            else:
+                context = None
+
             return {
-                "params": {
-                    "account_no": account_no,
-                    "status": status,
-                },
+                **({"context": context} if context else {}),
+                "params": params,
                 "result": merge_table_from_duckdb(
                     connection = conn,
                     source_table = source,

@@ -86,6 +86,34 @@ FROM UNNEST([
 ]);
 
 
+-- AssetGroup: create
+CREATE TABLE IF NOT EXISTS {{ table }} (
+    adgroup_id VARCHAR NOT NULL
+  , campaign_id VARCHAR NOT NULL
+  , adgroup_name VARCHAR
+  , adgroup_type TINYINT
+  , customer_id BIGINT NOT NULL
+  , is_enabled BOOLEAN
+  , is_deleted BOOLEAN
+  , bid_amount INTEGER
+  , PRIMARY KEY (adgroup_id)
+);
+
+-- AssetGroup: bulk_insert
+INSERT INTO {{ table }}
+SELECT
+    CAST(id AS VARCHAR) AS adgroup_id
+  , CAST(campaign.id AS VARCHAR) AS campaign_id
+  , name AS adgroup_name
+  , 110 AS adgroup_type
+  , $account_no AS customer_id
+  , (status = 'ENABLED') AS is_enabled
+  , (status = 'REMOVED') AS is_deleted
+  , NULL AS bid_amount
+FROM {{ rows }}
+ON CONFLICT DO NOTHING;
+
+
 -- Creative: create
 CREATE TABLE IF NOT EXISTS {{ table }} (
     ad_id VARCHAR NOT NULL
@@ -166,6 +194,38 @@ FROM {{ rows }}
 ON CONFLICT DO NOTHING;
 
 
+-- AssetGroupReport: create
+CREATE TABLE IF NOT EXISTS {{ table }} (
+    campaign_no BIGINT NOT NULL
+  , asset_group_no BIGINT NOT NULL
+  , account_no BIGINT NOT NULL
+  , impression_count INTEGER
+  , click_count INTEGER
+  , reach_count INTEGER NULL -- Placeholder
+  , ad_cost INTEGER
+  , conv_count INTEGER
+  , conv_amount INTEGER
+  , ymd DATE NOT NULL
+  , PRIMARY KEY (ymd, campaign_no, asset_group_no)
+);
+
+-- AssetGroupReport: bulk_insert
+INSERT INTO {{ table }}
+SELECT
+    COALESCE(TRY_CAST("캠페인 ID" AS BIGINT), 0) AS campaign_no
+  , COALESCE(TRY_CAST("애셋 그룹 ID" AS BIGINT), 0) AS asset_group_no
+  , $account_no AS account_no
+  , TRY_CAST("노출수" AS BIGINT) AS impression_count
+  , TRY_CAST("클릭수" AS BIGINT) AS click_count
+  , NULL AS reach_count
+  , TRY_CAST("총비용" AS BIGINT) AS ad_cost
+  , TRY_CAST("총 전환수" AS BIGINT) AS conv_count
+  , TRY_CAST("총 전환매출액" AS BIGINT) AS conv_amount
+  , CAST(STRPTIME("기간", '%Y.%m.%d.') AS DATE) AS ymd
+FROM {{ rows }}
+ON CONFLICT DO NOTHING;
+
+
 -- CreativeReport: create
 CREATE TABLE IF NOT EXISTS {{ table }} (
     campaign_no BIGINT NOT NULL
@@ -179,7 +239,7 @@ CREATE TABLE IF NOT EXISTS {{ table }} (
   , conv_count INTEGER
   , conv_amount INTEGER
   , ymd DATE NOT NULL
-  , PRIMARY KEY (ymd, creative_no)
+  , PRIMARY KEY (ymd, campaign_no, adset_no, creative_no)
 );
 
 -- CreativeReport: bulk_insert

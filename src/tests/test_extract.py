@@ -1608,6 +1608,18 @@ class TestSearchAdGfa:
             status = _configs.get("status", "ALL"),
         )
 
+    def test_asset_group(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """네이버 성과형 디스플레이 광고 애셋 그룹 목록을 조회하는 테스트."""
+        from linkmerce.core.searchad.gfa.report.extract import AssetGroup
+        _configs = configs("searchad.gfa.asset_group")
+        AssetGroup(
+            **self.credentials(credentials),
+            parser = dump_extract(AssetGroup, format="json", map_index="$status"),
+        ).extract(
+            campaign_id = _configs["campaign_id"],
+            status = _configs.get("status", "ALL"),
+        )
+
     def test_creative(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable):
         """네이버 성과형 디스플레이 광고 소재 목록을 조회하는 테스트."""
         from linkmerce.core.searchad.gfa.report.extract import Creative
@@ -1628,6 +1640,24 @@ class TestSearchAdGfa:
             parser = dump_extract(PerformanceReport, format="zip", map_index="campaign"),
         ).extract(
             ad_unit = "CAMPAIGN",
+            start_date = _configs.get("start_date", yesterday),
+            end_date = _configs.get("end_date", ":start_date:"),
+            date_type = _configs.get("date_type", "DAY"),
+            columns = _configs.get("columns", ":default:"),
+            wait_seconds = _configs.get("wait_seconds", 60),
+            wait_interval = _configs.get("wait_interval", 1),
+            progress = _configs.get("progress", True),
+        )
+
+    def test_asset_group_report(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
+        """네이버 성과형 디스플레이 광고 애셋 그룹 보고서를 다운로드하는 테스트."""
+        from linkmerce.core.searchad.gfa.report.extract import PerformanceReport
+        _configs = options("searchad.gfa.asset_group_report")
+        PerformanceReport(
+            **self.credentials(credentials),
+            parser = dump_extract(PerformanceReport, format="zip", map_index="asset_group"),
+        ).extract(
+            ad_unit = "ASSET_GROUP",
             start_date = _configs.get("start_date", yesterday),
             end_date = _configs.get("end_date", ":start_date:"),
             date_type = _configs.get("date_type", "DAY"),

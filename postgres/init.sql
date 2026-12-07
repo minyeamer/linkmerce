@@ -1634,7 +1634,7 @@ CREATE TABLE IF NOT EXISTS searchad.report_gfa (
   , conv_count INTEGER -- 전환수
   , conv_amount INTEGER -- 전환매출액(원)
   , ymd DATE NOT NULL -- 일별
-  , PRIMARY KEY (ymd, campaign_no, creative_no)
+  , PRIMARY KEY (ymd, campaign_no, adset_no, creative_no)
 ) PARTITION BY RANGE (ymd);
 
 -- [네이버 검색광고 계약기간]

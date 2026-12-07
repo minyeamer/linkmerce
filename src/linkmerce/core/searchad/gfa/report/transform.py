@@ -55,6 +55,36 @@ class AdSet(DuckDBTransformer):
     params = {"account_no": "$account_no"}
 
 
+class AssetGroup(DuckDBTransformer):
+    """네이버 성과형 디스플레이 광고 애셋 그룹 목록을 변환 및 적재하는 클래스.
+
+    - **Extractor**: `AssetGroup`
+
+    - **Parser** ( *parser_class: input_type -> output_type* ):
+        `JsonTransformer: dict -> list[dict]`
+
+    - **Table** ( *table_key: table_name* ):
+        `table: searchad_asset_group_gfa`
+
+    Parameters
+    ----------
+    **NOTE** DuckDB 쿼리 실행에 필요한 파라미터를 `transform` 메서드 호출 시 함께 전달해야 한다.
+
+    account_no: int | str
+        성과형 디스플레이 광고 계정 번호
+    """
+
+    extractor = "AssetGroup"
+    tables = {"table": "searchad_asset_group_gfa"}
+    parser = "json"
+    parser_config = dict(
+        dtype = dict,
+        scope = "content",
+        fields = ["id", "name", "status", "campaign.id"],
+    )
+    params = {"account_no": "$account_no"}
+
+
 class Creative(DuckDBTransformer):
     """네이버 성과형 디스플레이 광고 소재 목록을 변환 및 적재하는 클래스.
 
@@ -132,7 +162,38 @@ class CampaignReport(DuckDBTransformer):
     tables = {"table": "searchad_campaign_report"}
     parser = ZipCsvTransformer
     parser_config = dict(
-        fields = ["캠페인 ID", "노출수", "클릭수", "총비용", "총 전환수", "총 전환매출액", "기간"],
+        fields = ["캠페인 ID", "기간", "총비용", "노출수", "클릭수", "총 전환수", "총 전환매출액"],
+    )
+    params = {"account_no": "$account_no"}
+
+
+class AssetGroupReport(DuckDBTransformer):
+    """네이버 성과형 디스플레이 광고 애셋 그룹 성과 보고서를 변환 및 적재하는 클래스.
+
+    - **Extractor**: `AssetGroupReport`
+
+    - **Parser** ( *parser_class: input_type -> output_type* ):
+        `ZipCsvTransformer: bytes -> list[dict]`
+
+    - **Table** ( *table_key: table_name* ):
+        `table: searchad_asset_group_report`
+
+    Parameters
+    ----------
+    **NOTE** DuckDB 쿼리 실행에 필요한 파라미터를 `transform` 메서드 호출 시 함께 전달해야 한다.
+
+    account_no: int | str
+        성과형 디스플레이 광고 계정 번호
+    """
+
+    extractor = "PerformanceReport"
+    tables = {"table": "searchad_asset_group_report"}
+    parser = ZipCsvTransformer
+    parser_config = dict(
+        fields = [
+            "애셋 그룹 ID", "캠페인 ID", "기간",
+            "총비용", "노출수", "클릭수", "총 전환수", "총 전환매출액"
+        ],
     )
     params = {"account_no": "$account_no"}
 
@@ -161,8 +222,8 @@ class CreativeReport(DuckDBTransformer):
     parser = ZipCsvTransformer
     parser_config = dict(
         fields = [
-            "캠페인 ID", "광고 그룹 ID", "광고 소재 ID", "노출수", "클릭수",
-            "총비용", "총 전환수", "총 전환매출액", "기간"
+            "광고 그룹 ID", "광고 소재 ID", "캠페인 ID", "기간",
+            "총비용", "노출수", "클릭수", "총 전환수", "총 전환매출액"
         ],
     )
     params = {"account_no": "$account_no"}

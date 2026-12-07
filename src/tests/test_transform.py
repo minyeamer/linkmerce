@@ -1054,6 +1054,15 @@ class TestSearchAdGfa:
             map_index = _configs.get("status", "ALL"),
         )
 
+    def test_asset_group(self, transformer_harness: Harness, options: YamlReader, credentials: YamlReader):
+        """네이버 성과형 디스플레이 광고 애셋 그룹 목록을 변환하는 테스트."""
+        from linkmerce.core.searchad.gfa.report.transform import AssetGroup
+        _configs = options("searchad.gfa.asset_group")
+        transformer_harness(AssetGroup).transform(
+            account_no = self.account_no(credentials),
+            map_index = _configs.get("status", "ALL"),
+        )
+
     def test_creative(self, transformer_harness: Harness, options: YamlReader, credentials: YamlReader):
         """네이버 성과형 디스플레이 광고 소재 목록을 변환하는 테스트."""
         from linkmerce.core.searchad.gfa.report.transform import Creative
@@ -1069,6 +1078,14 @@ class TestSearchAdGfa:
         transformer_harness(CampaignReport).transform(
             account_no = self.account_no(credentials),
             map_index = "campaign",
+        )
+
+    def test_asset_group_report(self, transformer_harness: Harness, credentials: YamlReader):
+        """네이버 성과형 디스플레이 광고 소재 애셋 그룹 보고서를 변환하는 테스트."""
+        from linkmerce.core.searchad.gfa.report.transform import AssetGroupReport
+        transformer_harness(AssetGroupReport).transform(
+            account_no = self.account_no(credentials),
+            map_index = "asset_group",
         )
 
     def test_creative_report(self, transformer_harness: Harness, credentials: YamlReader):

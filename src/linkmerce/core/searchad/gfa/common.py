@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from linkmerce.common.extract import Extractor
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Literal
+
 
 class SearchAdGfa(Extractor):
     """네이버 성과형 디스플레이 광고 데이터를 조회하는 공통 클래스.
@@ -20,12 +25,13 @@ class SearchAdGfa(Extractor):
 
     method: str | None = None
     origin = "https://ads.naver.com"
+    api_type: Literal["gfa", "pmax"] = "gfa"
     version: str = "v1"
     path: str | None = None
 
     @property
     def api_url(self) -> str:
-        return f"{self.origin}/apis/gfa/{self.version}/adAccounts/{self.account_no}"
+        return f"{self.origin}/apis/{self.api_type}/{self.version}/adAccounts/{self.account_no}"
 
     @property
     def url(self) -> str:

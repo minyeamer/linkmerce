@@ -30,8 +30,7 @@ with DAG(
     doc_md = __doc__,
     tags = [
         "priority:high", "platform:searchad", "objective:login",
-        "schedule:daily", "time:morning", "write:file", "provider:slack", "upstream:extension",
-        "status:disabled"
+        "schedule:daily", "time:morning", "write:file", "provider:slack", "upstream:extension"
     ],
 ) as dag:
 
