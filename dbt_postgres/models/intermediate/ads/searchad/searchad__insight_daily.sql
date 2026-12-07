@@ -65,6 +65,7 @@ WITH{#
   SELECT
       sad.customer_id
     , grp.campaign_id
+    , ad.adgroup_id
     , sad.ad_id
     , sad.pc_mobile_type AS device_type
     , COALESCE(
@@ -121,6 +122,7 @@ WITH{#
   SELECT
       gfa.account_no AS customer_id
     , gfa.campaign_no::text AS campaign_id
+    , gfa.adset_no::text AS adgroup_id
     , gfa.creative_no::text AS ad_id
     , 9 AS device_type
     , COALESCE(
@@ -173,6 +175,7 @@ WITH{#
   SELECT
       customer_id
     , campaign_id
+    , adgroup_id
     , ad_id
     , device_type
     , ANY_VALUE(bundle_product_ids) AS bundle_product_ids
@@ -190,7 +193,7 @@ WITH{#
     UNION ALL
     (SELECT * FROM insight_gfa_daily)
   ) AS t_
-  GROUP BY ymd, customer_id, campaign_id, ad_id, device_type
+  GROUP BY ymd, customer_id, campaign_id, adgroup_id, ad_id, device_type
 ),{#
 
 -- Step 4: explode bundle products and allocate metrics with equal weight
@@ -199,6 +202,7 @@ WITH{#
   SELECT
       customer_id
     , campaign_id
+    , adgroup_id
     , ad_id
     , device_type
     , bundle_product_id AS product_id

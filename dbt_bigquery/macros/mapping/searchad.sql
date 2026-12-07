@@ -55,6 +55,7 @@ FROM UNNEST([
   , STRUCT(12 AS seq, 102 AS code, '성과형-전환 수 최대화' AS label)
   , STRUCT(13 AS seq, 103 AS code, '성과형-전환 가치 최대화' AS label)
   , STRUCT(14 AS seq, 104 AS code, '성과형-수동 입찰' AS label)
+  , STRUCT(15 AS seq, 110 AS code, '성과형-ADVoost 쇼핑' AS label)
 ])
 {%- endmacro %}
 

@@ -28,9 +28,9 @@ WITH{#
   , COALESCE(ad.campaign_name, cmp.campaign_name) AS campaign_name
   , COALESCE(ad.campaign_type, cmp.campaign_type, '캠페인 없음') AS campaign_type
   -- Adgroup attributes
-  , ad.adgroup_id
-  , ad.adgroup_name
-  , COALESCE(ad.adgroup_type, CONCAT(cmp.account_type, '-기타'), '그룹 없음') AS adgroup_type
+  , insight.adgroup_id
+  , grp.adgroup_name
+  , COALESCE(ad.adgroup_type, grp.adgroup_type, CONCAT(cmp.account_type, '-기타'), '그룹 없음') AS adgroup_type
   -- Ad attributes
   , insight.ad_id
   , ad.title
@@ -67,6 +67,8 @@ LEFT JOIN {{ source('searchad', 'account') }} AS account
   ON insight.customer_id = account.customer_id
 LEFT JOIN {{ ref('searchad__campaign_master') }} AS cmp
   ON insight.campaign_id = cmp.campaign_id
+LEFT JOIN {{ ref('searchad__adgroup_master') }} AS grp
+  ON insight.adgroup_id = grp.adgroup_id
 LEFT JOIN {{ ref('searchad__ad_master') }} AS ad
   ON insight.ad_id = ad.ad_id
 LEFT JOIN {{ ref('core__product_master') }} AS product
