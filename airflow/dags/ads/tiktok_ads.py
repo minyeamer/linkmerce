@@ -165,31 +165,31 @@ with DAG(
         response.raise_for_status()
 
         rows = excel2json(response.content, warnings=False)
-        return file_name, [row for row in rows if row["By Day"] != '-']
+        return file_name, [row for row in rows if row["일별"] != '-']
 
 
     def create_source_rows(table: str) -> str:
         return dedent(f"""
             CREATE TABLE {table} (
-                "Account name" VARCHAR
-                , "By Day" VARCHAR
-                , "Campaign name" VARCHAR
-                , "Campaign ID" VARCHAR
-                , "Ad group name" VARCHAR
-                , "Ad group ID" VARCHAR
-                , "Advertising objective" VARCHAR
-                , "Campaign type" VARCHAR
-                , "Optimization goal" VARCHAR
-                , "Ad name" VARCHAR
-                , "Ad ID" VARCHAR
-                , "Website URL (Ad level）" VARCHAR
-                , "Ad Type" VARCHAR
-                , "Spend" INTEGER
-                , "Impressions" INTEGER
-                , "Clicks (destination)" INTEGER
-                , "Reach" INTEGER
-                , "Conversions" INTEGER
-                , "Currency" VARCHAR
+                "계정 이름" VARCHAR
+                , "일별" VARCHAR
+                , "캠페인 이름" VARCHAR
+                , "캠페인 ID" VARCHAR
+                , "광고 그룹 이름" VARCHAR
+                , "광고 그룹 ID" VARCHAR
+                , "광고 목표" VARCHAR
+                , "캠페인 유형" VARCHAR
+                , "최적화 목표" VARCHAR
+                , "광고 이름" VARCHAR
+                , "광고 ID" VARCHAR
+                , "웹사이트 URL(광고 수준)" VARCHAR
+                , "광고 유형" VARCHAR
+                , "지출" INTEGER
+                , "노출수" INTEGER
+                , "클릭수(목적지)" INTEGER
+                , "도달" INTEGER
+                , "전환수" INTEGER
+                , "통화" VARCHAR
             )
             """).strip()
 
@@ -207,11 +207,11 @@ with DAG(
         return dedent(f"""
             INSERT INTO {table}
             SELECT
-                "Campaign ID" AS campaign_id
-                , "Campaign name" AS campaign_name
+                "캠페인 ID" AS campaign_id
+                , "캠페인 이름" AS campaign_name
             FROM {rows}
-            WHERE NULLIF("Campaign ID", '-') IS NOT NULL
-            QUALIFY ROW_NUMBER() OVER (PARTITION BY "Campaign ID" ORDER BY "By Day" DESC) = 1
+            WHERE NULLIF("캠페인 ID", '-') IS NOT NULL
+            QUALIFY ROW_NUMBER() OVER (PARTITION BY "캠페인 ID" ORDER BY "일별" DESC) = 1
             ON CONFLICT DO NOTHING
             """).strip()
 
@@ -230,13 +230,13 @@ with DAG(
         return dedent(f"""
             INSERT INTO {table}
             SELECT
-                "Ad group ID" AS adgroup_id
-                , "Ad group name" AS adgroup_name
-                , "Campaign ID" AS campaign_id
+                "광고 그룹 ID" AS adgroup_id
+                , "광고 그룹 이름" AS adgroup_name
+                , "캠페인 ID" AS campaign_id
             FROM {rows}
-            WHERE NULLIF("Ad group ID", '-') IS NOT NULL
-                AND NULLIF("Campaign ID", '-') IS NOT NULL
-            QUALIFY ROW_NUMBER() OVER (PARTITION BY "Ad group ID" ORDER BY TRY_CAST("By Day" AS DATE) DESC) = 1
+            WHERE NULLIF("광고 그룹 ID", '-') IS NOT NULL
+                AND NULLIF("캠페인 ID", '-') IS NOT NULL
+            QUALIFY ROW_NUMBER() OVER (PARTITION BY "광고 그룹 ID" ORDER BY TRY_CAST("일별" AS DATE) DESC) = 1
             ON CONFLICT DO NOTHING
             """).strip()
 
@@ -257,16 +257,16 @@ with DAG(
         return dedent(f"""
             INSERT INTO {table}
             SELECT
-                "Ad ID" AS ad_id
-                , "Ad name" AS ad_name
-                , "Campaign ID" AS campaign_id
-                , "Ad group ID" AS adgroup_id
-                , "Website URL (Ad level）" AS landing_url
+                "광고 ID" AS ad_id
+                , "광고 이름" AS ad_name
+                , "캠페인 ID" AS campaign_id
+                , "광고 그룹 ID" AS adgroup_id
+                , "웹사이트 URL(광고 수준)" AS landing_url
             FROM {rows}
-            WHERE NULLIF("Ad ID", '-') IS NOT NULL
-                AND NULLIF("Campaign ID", '-') IS NOT NULL
-                AND NULLIF("Ad group ID", '-') IS NOT NULL
-            QUALIFY ROW_NUMBER() OVER (PARTITION BY "Ad ID" ORDER BY TRY_CAST("By Day" AS DATE) DESC) = 1
+            WHERE NULLIF("광고 ID", '-') IS NOT NULL
+                AND NULLIF("캠페인 ID", '-') IS NOT NULL
+                AND NULLIF("광고 그룹 ID", '-') IS NOT NULL
+            QUALIFY ROW_NUMBER() OVER (PARTITION BY "광고 ID" ORDER BY TRY_CAST("일별" AS DATE) DESC) = 1
             ON CONFLICT DO NOTHING
             """).strip()
 
@@ -292,24 +292,24 @@ with DAG(
         return dedent(f"""
             INSERT INTO {table}
             SELECT
-                "Campaign ID" AS campaign_id
-                , "Ad group ID" AS adgroup_id
-                , "Ad ID" AS ad_id
-                , COALESCE("Ad Type", '-') AS ad_type
-                , "Impressions" AS impression_count
-                , "Clicks (destination)" AS click_count
-                , "Reach" AS reach_count
-                , "Spend" AS ad_cost
-                , "Conversions" AS conv_count
-                , TRY_CAST("By Day" AS DATE) AS ymd
+                "캠페인 ID" AS campaign_id
+                , "광고 그룹 ID" AS adgroup_id
+                , "광고 ID" AS ad_id
+                , COALESCE("광고 유형", '-') AS ad_type
+                , "노출수" AS impression_count
+                , "클릭수(목적지)" AS click_count
+                , "도달" AS reach_count
+                , "지출" AS ad_cost
+                , "전환수" AS conv_count
+                , TRY_CAST("일별" AS DATE) AS ymd
             FROM {rows}
-            WHERE NULLIF("Campaign ID", '-') IS NOT NULL
-                AND NULLIF("Ad group ID", '-') IS NOT NULL
-                AND NULLIF("Ad ID", '-') IS NOT NULL
-                AND TRY_CAST("By Day" AS DATE) IS NOT NULL
+            WHERE NULLIF("캠페인 ID", '-') IS NOT NULL
+                AND NULLIF("광고 그룹 ID", '-') IS NOT NULL
+                AND NULLIF("광고 ID", '-') IS NOT NULL
+                AND TRY_CAST("일별" AS DATE) IS NOT NULL
             QUALIFY ROW_NUMBER() OVER (
-                PARTITION BY "By Day", "Ad ID", "Ad Type"
-                ORDER BY "Campaign ID" DESC, "Ad group ID" DESC
+                PARTITION BY "일별", "광고 ID", "광고 유형"
+                ORDER BY "캠페인 ID" DESC, "광고 그룹 ID" DESC
             ) = 1
             ON CONFLICT DO NOTHING
             """).strip()
