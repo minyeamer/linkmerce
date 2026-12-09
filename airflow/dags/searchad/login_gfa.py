@@ -2,13 +2,13 @@
 # 네이버 성과형 디스플레이 광고 로그인 파이프라인
 
 ## 동작 방식
-1. 크롬 확장프로그램을 통해 Slack 채널 '_네이버-쿠키'에 업로드되는 로그인 쿠키를 추출한다.
+1. Airflow 변수 `cookies`가 가리키는 경로 아래 `naver/{userid}`에서 로그인 쿠키를 읽는다.
 2. 네이버 로그인 쿠키를 가지고 네이버 광고주센터의 디스플레이 광고 계정을 인증한다.
 3. 쿠키에 'XSRF-TOKEN'이 추가되었다면 인증된 것으로 인식하고, 완성된 쿠키 문자열을 지정된 파일에 덮어쓴다.
 
 ## 인증 정보
 - 네이버 계정 목록(searchad.users)과 디스플레이 광고 계정 목록(searchad.gfa)을 'customer_id'로 매칭한다.
-- 네이버와 디스플레이 광고 계정 정보에 각각 쿠키 문자열을 저장할 파일 경로(cookies)가 필요하다.
+- 디스플레이 광고 계정 정보에는 인증된 쿠키 문자열을 저장할 파일 경로(cookies)가 필요하다.
 
 ## 예외 상황
 - 계정 보호조치, 비밀번호 변경 등의 사례로 네이버 로그인이 해제될 수 있다.
@@ -16,7 +16,6 @@
 """
 
 from airflow.sdk import DAG, task
-from airflow.providers.slack.hooks.slack import SlackHook
 from datetime import timedelta
 import pendulum
 
@@ -30,20 +29,9 @@ with DAG(
     doc_md = __doc__,
     tags = [
         "priority:high", "platform:searchad", "objective:login",
-        "schedule:daily", "time:morning", "write:file", "provider:slack", "upstream:extension"
+        "schedule:daily", "time:morning", "write:file", "upstream:extension"
     ],
 ) as dag:
-
-    PATH = "searchad.gfa.login"
-
-    @task(task_id="read_configs", retries=3, retry_delay=timedelta(minutes=1))
-    def read_configs() -> dict:
-        from airflow_utils import read_config
-        config = read_config(PATH)
-        return {
-            "slack_conn_id": config["slack_conn_id"],
-            "channel_id": config["channel_id"],
-        }
 
     @task(task_id="read_credentials", retries=3, retry_delay=timedelta(minutes=1))
     def read_credentials() -> list:
@@ -67,88 +55,26 @@ with DAG(
                 "customer_id": account["customer_id"],
                 "userid": user["userid"],
                 "passwd": user["passwd"],
-                "save_to": {
-                    "naver": regexp_extract(r"Path\(([^)]+)\)", user["cookies"]),
-                    "gfa": regexp_extract(r"Path\(([^)]+)\)", account["cookies"]),
-                },
-                "total": len(gfa_accounts),
+                "save_to": regexp_extract(r"Path\(([^)]+)\)", account["cookies"]),
             })
         return credentials
 
 
     @task(task_id="login_gfa", map_index_template="{{ credentials['account_no'] }}")
-    def login_gfa(credentials: dict, configs: dict, **kwargs) -> dict:
+    def login_gfa(credentials: dict) -> dict:
+        from airflow.sdk import Variable
         from linkmerce.api.searchad.center import login as center_login
-        from airflow_utils import get_datetime
+        from pathlib import Path
 
-        # 1. 네이버 쿠키 획득 (Slack 채널에서 현재 계정의 쿠키 가져오기)
-        cookies = get_naver_cookies_from_slack(
-            slack_conn_id = configs["slack_conn_id"],
-            channel_id = configs["channel_id"],
-            userid = credentials["userid"],
-            datetime = get_datetime(kwargs),
-            limit = (credentials["total"] * 3),
-        )
-        if credentials["save_to"]["naver"]:
-            from pw_actions import save_browser_cookies
-            save_browser_cookies(cookies, credentials["save_to"]["naver"])
+        cookie_path = Path(Variable.get("cookies")) / "naver" / str(credentials["userid"])
+        naver_cookies = cookie_path.read_text(encoding="utf-8").strip()
 
-        # 2. 네이버 광고주센터 인증 (`XSRF-TOKEN` 발급 및 쿠키 저장)
-        cookies = center_login(credentials["account_no"], cookies, credentials["save_to"]["gfa"])
         return {
             "account_no": credentials["account_no"],
             "userid": credentials["userid"],
-            "cookies": center_login(credentials["account_no"], cookies, credentials["save_to"]["gfa"]),
+            "cookies": center_login(credentials["account_no"], naver_cookies, credentials["save_to"]),
             "status": True,
         }
 
 
-    def fetch_slack_history(
-            slack_hook: SlackHook,
-            channel_id: str,
-            datetime: pendulum.DateTime,
-            limit: int = 30,
-        ) -> list:
-        """Slack 채널에서 전달된 날짜로부터 최근 3일간 전송된 메시지 목록을 가져온다."""
-        day_start = datetime.start_of("day")
-        oldest = str(day_start.subtract(days=2).timestamp())
-        latest = str(day_start.add(days=1).timestamp())
-
-        params = {"channel": channel_id, "oldest": oldest, "latest": latest, "limit": limit}
-        response = slack_hook.client.conversations_history(**params)
-        return response.get("messages") or list()
-
-
-    def get_naver_cookies_from_slack(
-            slack_conn_id: str,
-            channel_id: str,
-            userid: str,
-            datetime: pendulum.DateTime,
-            limit: int = 30,
-        ) -> str:
-        """Slack 채널에서 `{userid}.txt` 파일로 전송된 최신 네이버 쿠키를 가져온다."""
-        from linkmerce.common.exceptions import AuthenticationError
-        import requests
-
-        slack_hook = SlackHook(slack_conn_id=slack_conn_id)
-        messages: list[dict] = fetch_slack_history(slack_hook, channel_id, datetime, limit)
-        token = slack_hook.get_conn().token
-
-        for message in messages:
-            for file in (message.get("files") or list()):
-                if not isinstance(file, dict):
-                    continue
-                url = file.get("url_private_download") or file.get("url_private")
-                file_name = file.get("name") or file.get("title") or str()
-
-                if url and (file_name == f"{userid}.txt"):
-                    response = requests.get(url, headers={"Authorization": f"Bearer {token}"})
-                    response.raise_for_status()
-                    return response.text.strip()
-
-        raise AuthenticationError(f"No message found containing the filename {userid}.txt.")
-
-
-    (login_gfa
-    .partial(configs=read_configs())
-    .expand(credentials=read_credentials()))
+    login_gfa.expand(credentials=read_credentials())

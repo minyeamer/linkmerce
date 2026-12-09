@@ -2,7 +2,7 @@
 # 쿠팡 광고 ETL 파이프라인
 
 ## 인증(Credentials)
-크롬 확장프로그램을 통해 Slack 채널 '_쿠팡-광고-쿠키'에 업로드되는 로그인 쿠키를 추출한다.
+Airflow 변수 `cookies`가 가리키는 경로 아래 `coupang/advertising/{vendor_id}`에서 로그인 쿠키를 읽는다.
 
 ## 추출(Extract)
 업체별 캠페인 및 광고그룹을 수집하고,
@@ -35,7 +35,7 @@ with DAG(
     tags = [
         "priority:high", "platform:coupang-ads", "objective:ads", "credentials:cookies",
         "schedule:daily", "time:morning", "write:append", "write:merge", "plugin:dbt",
-        "provider:slack", "upstream:extension"
+        "upstream:extension"
     ],
 ) as dag:
 
@@ -48,25 +48,13 @@ with DAG(
 
     @task(task_id="read_credentials", retries=3, retry_delay=timedelta(minutes=1))
     def read_credentials() -> list:
-        from airflow_utils import read_config, get_slack_file_text
-        config = read_config(PATH, credentials=True)
-        today = pendulum.today("Asia/Seoul")
-
-        credentials = list()
-        for vendor in config["credentials"]:
-            if not (isinstance(vendor, dict) and vendor.get("ads", True)):
-                continue
-
-            vendor_id = vendor["vendor_id"]
-            cookies = get_slack_file_text(
-                slack_conn_id = config["slack_conn_id"],
-                channel_id = config["channel_id"],
-                file_name = f"{vendor_id}.txt",
-                start_datetime = today,
-                end_datetime = today.add(days=1),
-            )
-            credentials.append({"vendor_id": vendor_id, "cookies": cookies})
-        return credentials
+        from airflow_utils import read_cookies
+        return read_cookies(
+            cookie_path = "coupang/advertising",
+            map_index = "vendor_id",
+            key_path = PATH,
+            is_valid = (lambda vendor: vendor.get("ads", True)),
+        )
 
 
     @task(task_id="etl_coupang_campaign", map_index_template="{{ credentials['vendor_id'] }}")

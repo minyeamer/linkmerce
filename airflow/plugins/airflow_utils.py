@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import Literal
+    from typing import Callable, Literal
     from linkmerce.utils.nested import KeyPath
     from pendulum.tz.timezone import Timezone, FixedTimezone
     import pendulum
@@ -127,6 +127,31 @@ def read_credentials(
         path_strings = ((path_strings or dict()) | {"$cookies": Variable.get("cookies")}),
         skip_subpath = skip_subpath,
     )
+
+
+def read_cookies(
+        cookie_path: str,
+        map_index: str,
+        key_path: KeyPath | None = None,
+        format: Literal["auto", "json", "yaml"] = "auto",
+        is_valid: Callable[[dict], bool] | None = None,
+    ) -> dict | list:
+    """유효한 인증 정보에 해당하는 쿠키 파일 내용을 읽어 반환한다."""
+    from airflow.sdk import Variable
+    from pathlib import Path
+    cookie_dir = Path(Variable.get("cookies")) / (cookie_path or str())
+    credentials = read_config(key_path, format, credentials=True, skip_subpath=True)["credentials"]
+
+    def map_cookies(info: dict) -> dict:
+        index = info[map_index]
+        cookies = (cookie_dir / str(index)).read_text(encoding="utf-8").strip()
+        return {map_index: index, "cookies": cookies}
+
+    if isinstance(credentials, list):
+        return [map_cookies(info) for info in credentials if (is_valid is None) or is_valid(info)]
+    elif (is_valid is None) or is_valid(credentials):
+        return map_cookies(credentials)
+    raise ValueError("No valid credentials found in config.")
 
 
 def split_by_credentials(credentials: list[dict], shuffle: bool = False, **kwargs: list) -> list[dict]:

@@ -2,7 +2,7 @@
 # 네이버 쇼핑 커넥트 상품별 판매 실적 ETL 파이프라인
 
 ## 인증(Credentials)
-크롬 확장프로그램을 통해 Slack 채널 '_쇼핑커넥트-쿠키'에 업로드되는 로그인 쿠키를 추출한다.
+Airflow 변수 `cookies`가 가리키는 경로 아래 `naver/{userid}`에서 로그인 쿠키를 읽는다.
 
 ## 추출(Extract)
 실행 시점에서 1일 전을 기준일로 하여 스페이스 상품별 판매 실적과 상품 목록을 가져온다.
@@ -18,7 +18,6 @@ JSON 형식의 응답 본문을 파싱하여 판매 실적과 상품 목록을 �
 
 from airflow.sdk import DAG, task
 from airflow.models.taskinstance import TaskInstance
-from airflow.providers.slack.hooks.slack import SlackHook
 from cosmos import DbtTaskGroup
 from datetime import timedelta
 import pendulum
@@ -34,7 +33,7 @@ with DAG(
     tags = [
         "priority:high", "platform:naver-connect", "objective:ads", "credentials:cookies",
         "schedule:daily", "time:morning", "write:append", "write:merge", "plugin:dbt",
-        "provider:slack", "upstream:extension"
+        "upstream:extension"
     ],
 ) as dag:
 
@@ -47,28 +46,18 @@ with DAG(
 
     @task(task_id="read_credentials", retries=3, retry_delay=timedelta(minutes=1))
     def read_credentials() -> list:
-        from airflow_utils import read_credentials as read
-        return read("naver.brandconnect", skip_subpath=True)
+        from airflow_utils import read_cookies
+        return read_cookies(
+            cookie_path = "naver",
+            map_index = "userid",
+            key_path = PATH,
+        )
 
 
     @task(task_id="etl_naver_connect_sales", map_index_template="{{ credentials['userid'] }}")
     def etl_naver_connect_sales(credentials: dict, configs: dict, **kwargs) -> dict:
-        from airflow_utils import format_datetime, get_slack_file_text
-        from linkmerce.utils.regex import regexp_extract
-        today = pendulum.today("Asia/Seoul")
-
-        cookies = get_slack_file_text(
-            slack_conn_id = configs["slack_conn_id"],
-            channel_id = configs["channel_id"],
-            file_name = "{}.txt".format(credentials["userid"]),
-            start_datetime = today.subtract(days=2),
-            end_datetime = today.add(days=1),
-        )
-
-        if (save_to := regexp_extract(r"Path\(([^)]+)\)", credentials["cookies"])):
-            save_naver_cookies(cookies, save_to)
-
-        return main(cookies=cookies, date=format_datetime(kwargs, subdays=1), **configs)
+        from airflow_utils import format_datetime
+        return main(**credentials, date=format_datetime(kwargs, subdays=1), **configs)
 
     def main(
             cookies: str,
@@ -116,18 +105,6 @@ with DAG(
                     ),
                 },
             }
-
-
-    def save_naver_cookies(cookies: str, save_to: str | None = None, mkdir: bool = True):
-        """네이버 쿠키를 지정된 경로에 저장한다."""
-        from pathlib import Path
-        file_path = save_to if isinstance(save_to, Path) else Path(save_to)
-        if mkdir:
-            file_path.parent.mkdir(parents=True, exist_ok=True)
-
-        with open(file_path, 'w', encoding="utf-8") as file:
-            file.write(cookies)
-        return cookies
 
 
     @task(task_id="generate_dbt_date_range", trigger_rule="all_done")
