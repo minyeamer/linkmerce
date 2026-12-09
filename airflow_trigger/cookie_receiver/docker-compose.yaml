@@ -1,0 +1,27 @@
+services:
+  airflow-cookie-receiver:
+    build: .
+    image: linkmerce-airflow-cookie-receiver:latest
+    user: "${COOKIE_RECEIVER_UID:-1000}:${COOKIE_RECEIVER_GID:-0}"
+    env_file: .env
+    environment:
+      COOKIE_RECEIVER_DIR: /cookies
+      COOKIE_RECEIVER_BIND_IP: 0.0.0.0
+      COOKIE_RECEIVER_TLS_CERT: /tls/tls.crt
+      COOKIE_RECEIVER_TLS_KEY: /tls/tls.key
+    ports:
+      - "${COOKIE_RECEIVER_HOST_IP:-127.0.0.1}:${COOKIE_RECEIVER_PORT:-35741}:35741"
+    volumes:
+      - type: bind
+        source: ${COOKIE_RECEIVER_DIR:?Set COOKIE_RECEIVER_DIR in .env}
+        target: /cookies
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${COOKIE_RECEIVER_TLS_DIR:?Set COOKIE_RECEIVER_TLS_DIR in .env}
+        target: /tls
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    restart: unless-stopped
