@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from linkmerce.common.transform import ExcelTransformer, DuckDBTransformer
+from linkmerce.common.transform import CsvTransformer, DuckDBTransformer
 
 
 class Campaign(DuckDBTransformer):
@@ -118,15 +118,15 @@ class Creative(DuckDBTransformer):
     params = {"account_no": "$account_no"}
 
 
-class ZipCsvTransformer(ExcelTransformer):
+class ZipCsvTransformer(CsvTransformer):
     """네이버 성과형 디스플레이 광고 성과 보고서 다운로드 결과를 파싱하는 클래스."""
 
     header = 1
+    encoding = "utf-8-sig"
 
     def parse(self, obj: bytes, **kwargs) -> list[dict]:
         """ZIP 압축 파일에서 CSV를 추출한 후 UTF-8 BOM 인코딩으로 읽어서 반환한다."""
-        from linkmerce.utils.excel import csv2json
-        return csv2json(self.unzip(obj), header=self.header, encoding="utf-8-sig")
+        return super().parse(self.unzip(obj))
 
     def unzip(self, obj: bytes) -> bytes:
         """ZIP 압축 파일에서 첫 번째 CSV 파일을 추출한다."""

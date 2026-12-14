@@ -1316,3 +1316,44 @@ class TestShoppingPartnerCenter:
             end_date = self.eol_date,
             map_index = _configs["mall_seq"],
         )
+
+
+###################################################################
+############################ Tiktok Ads ###########################
+###################################################################
+
+@pytest.mark.tiktok_ads
+class TestTikTokAds:
+    """틱톡 광고 데이터 변환 테스트."""
+
+    def advertiser_id(self, reader: YamlReader) -> str:
+        return reader("tiktok.api.campaign")["advertiser_id"]
+
+    def test_campaign(self, transformer_harness: Harness):
+        """틱톡 캠페인 목록을 변환하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.management.transform import Campaign
+        transformer_harness(Campaign).transform()
+
+    def test_adgroup(self, transformer_harness: Harness):
+        """틱톡 광고 그룹 목록을 변환하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.management.transform import Adgroup
+        transformer_harness(Adgroup).transform()
+
+    def test_ad(self, transformer_harness: Harness):
+        """틱톡 광고 목록을 변환하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.management.transform import Ad
+        transformer_harness(Ad).transform()
+
+    def test_sync_report(self, transformer_harness: Harness, configs: YamlReader):
+        """틱톡 실시간 광고 성과를 변환하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.report.transform import SyncReport
+        transformer_harness(SyncReport).transform(
+            advertiser_id = self.advertiser_id(configs),
+        )
+
+    def test_async_report(self, transformer_harness: Harness, configs: YamlReader):
+        """틱톡 대용량 광고 보고서를 변환하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.report.transform import AsyncReport
+        transformer_harness(AsyncReport).transform(
+            advertiser_id = self.advertiser_id(configs),
+        )

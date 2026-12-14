@@ -76,7 +76,8 @@
 - `DuckDBTransformer`가 기본형 `ResponseTransformer`를 직접 파서로 사용할 때는 `>>` 로 축약 표기한다.
     1. `json`: `JsonTransformer`
     2. `html`: `HtmlTransformer`
-    3. `excel`: `ExcelTransformer`
+    3. `csv`: `CsvTransformer`
+    4. `excel`: `ExcelTransformer`
 
 ### Cafe24
 
@@ -498,7 +499,7 @@ searchad/
 │   │   ├─x AdvancedReport(SearchAdCenter)::extract
 │   │   └── DailyReport(AdvancedReport)::extract
 │   │       └── DailyReport(DuckDBTransformer)::transform
-│   │           └── AdvancedReport(ExcelTransformer)::transform
+│   │           └── AdvancedReport(CsvTransformer)::transform
 │   └── exposure/
 │       └── ExposureDiagnosis(SearchAdCenter)::extract
 │           ├── ExposureDiagnosis(DuckDBTransformer)::transform >> json
@@ -517,11 +518,11 @@ searchad/
         │   └── Creative(DuckDBTransformer)::transform >> json
         └── PerformanceReport(SearchAdGfa)::extract
             ├── CampaignReport(DuckDBTransformer)::transform
-            │   └── ZipCsvTransformer(ExcelTransformer)::transform
+            │   └── ZipCsvTransformer(CsvTransformer)::transform
             ├── AssetGroupReport(DuckDBTransformer)::transform
-            │   └── ZipCsvTransformer(ExcelTransformer)::transform
+            │   └── ZipCsvTransformer(CsvTransformer)::transform
             └── CreativeReport(DuckDBTransformer)::transform
-                └── ZipCsvTransformer(ExcelTransformer)::transform
+                └── ZipCsvTransformer(CsvTransformer)::transform
 ```
 
 ### SmartStore
@@ -586,6 +587,30 @@ smartstore/
 │           └── AggregatedSales(ProductSales)::transform >> json
 └─x sscenter/
     └─x SmartstoreCenterLogin(LoginHandler)::common
+```
+
+### Tiktok
+
+```bash
+tiktok/
+└── api/
+    ├─x TikTokApi(Extractor)::common
+    ├─x TiktokApiTokenManager(Extractor)::common
+    └── ads/
+        ├── management/
+        │   ├─x _AdObjects(TikTokApi)::extract
+        │   ├── Campaign(_AdObjects)::extract
+        │   │   └── Campaign(DuckDBTransformer)::transform >> json
+        │   ├── Adgroup(_AdObjects)::extract
+        │   │   └── Adgroup(DuckDBTransformer)::transform >> json
+        │   └── Ad(_AdObjects)::extract
+        │       └── Ad(DuckDBTransformer)::transform >> json
+        └── report/
+            ├─x _AdReport(TikTokApi)::extract
+            ├── SyncReport(_AdReport)::extract
+            │   └── SyncReport(DuckDBTransformer)::transform >> json
+            └── AsyncReport(_AdReport)::extract
+                └── AsyncReport(DuckDBTransformer)::transform >> csv
 ```
 
 ## 테스트 예시

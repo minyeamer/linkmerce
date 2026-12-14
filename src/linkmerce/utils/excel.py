@@ -129,15 +129,19 @@ def csv2json(
         encoding: str | None = "utf-8",
     ) -> list[dict]:
     """CSV 파일을 JSON 형식의 딕셔너리 리스트로 변환한다."""
-    import os
-    if isinstance(io, str) and os.path.exists(io):
-        with open(io, 'r', encoding=encoding) as file:
-            csv2json(file, header)
-
     import csv
-    if isinstance(io, bytes):
+    if isinstance(io, str):
+        import os
+        if os.path.exists(io):
+            with open(io, 'r', encoding=encoding) as file:
+                return csv2json(file, header, delimiter, lineterminator, encoding)
+        else:
+            from io import StringIO
+            io = StringIO(io)
+    elif isinstance(io, bytes):
         from io import BytesIO, TextIOWrapper
         io = TextIOWrapper(BytesIO(io), encoding=encoding)
+
     rows = list(csv.reader(io, delimiter=delimiter, lineterminator=lineterminator))
     header_row = to_unique_headers(rows[header-1])
     return [dict(zip(header_row, row)) for row in rows[header:]]

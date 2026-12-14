@@ -1549,35 +1549,59 @@
     "CLUSTER BY mall_seq"
   ],
   "tiktok_ads.campaign": [
-    {"name": "campaign_id", "type": "STRING", "description": "캠페인ID", "mode": "REQUIRED"},
-    {"name": "campaign_name", "type": "STRING", "description": "캠페인명"}
+    {"name": "advertiser_id", "type": "INTEGER", "description": "광고계정ID", "mode": "REQUIRED"},
+    {"name": "campaign_id", "type": "INTEGER", "description": "캠페인ID", "mode": "REQUIRED"},
+    {"name": "campaign_name", "type": "STRING", "description": "캠페인명"},
+    {"name": "campaign_type", "type": "STRING", "description": "캠페인유형"},
+    {"name": "objective_type", "type": "STRING", "description": "캠페인목적"},
+    {"name": "is_enabled", "type": "BOOLEAN", "description": "사용여부"},
+    {"name": "is_deleted", "type": "BOOLEAN", "description": "삭제여부"},
+    {"name": "budget", "type": "INTEGER", "description": "예산"},
+    {"name": "create_time", "type": "DATETIME", "description": "생성시각"},
+    {"name": "modify_time", "type": "DATETIME", "description": "수정시각"},
+    "CLUSTER BY advertiser_id"
   ],
   "tiktok_ads.adgroup": [
-    {"name": "adgroup_id", "type": "STRING", "description": "광고그룹ID", "mode": "REQUIRED"},
+    {"name": "advertiser_id", "type": "INTEGER", "description": "광고계정ID", "mode": "REQUIRED"},
+    {"name": "campaign_id", "type": "INTEGER", "description": "캠페인ID", "mode": "REQUIRED"},
+    {"name": "adgroup_id", "type": "INTEGER", "description": "광고그룹ID", "mode": "REQUIRED"},
     {"name": "adgroup_name", "type": "STRING", "description": "광고그룹명"},
-    {"name": "campaign_id", "type": "STRING", "description": "캠페인ID", "mode": "REQUIRED"},
-    "CLUSTER BY campaign_id"
+    {"name": "shopping_ads_type", "type": "STRING", "description": "쇼핑광고유형"},
+    {"name": "product_source", "type": "STRING", "description": "상품소스"},
+    {"name": "promotion_type", "type": "STRING", "description": "프로모션유형"},
+    {"name": "optimization_event", "type": "STRING", "description": "최적화이벤트"},
+    {"name": "optimization_goal", "type": "STRING", "description": "최적화목표"},
+    {"name": "is_enabled", "type": "BOOLEAN", "description": "사용여부"},
+    {"name": "is_deleted", "type": "BOOLEAN", "description": "삭제여부"},
+    {"name": "create_time", "type": "DATETIME", "description": "생성시각"},
+    {"name": "modify_time", "type": "DATETIME", "description": "수정시각"},
+    "CLUSTER BY advertiser_id, campaign_id"
   ],
   "tiktok_ads.ad": [
-    {"name": "ad_id", "type": "STRING", "description": "광고ID", "mode": "REQUIRED"},
+    {"name": "advertiser_id", "type": "INTEGER", "description": "광고계정ID", "mode": "REQUIRED"},
+    {"name": "campaign_id", "type": "INTEGER", "description": "캠페인ID", "mode": "REQUIRED"},
+    {"name": "adgroup_id", "type": "INTEGER", "description": "광고그룹ID", "mode": "REQUIRED"},
+    {"name": "ad_id", "type": "INTEGER", "description": "광고ID", "mode": "REQUIRED"},
     {"name": "ad_name", "type": "STRING", "description": "광고명"},
-    {"name": "campaign_id", "type": "STRING", "description": "캠페인ID", "mode": "REQUIRED"},
-    {"name": "adgroup_id", "type": "STRING", "description": "광고그룹ID", "mode": "REQUIRED"},
-    {"name": "landing_url", "type": "STRING", "description": "랜딩주소"},
-    "CLUSTER BY campaign_id, adgroup_id"
+    {"name": "is_enabled", "type": "BOOLEAN", "description": "사용여부"},
+    {"name": "is_deleted", "type": "BOOLEAN", "description": "삭제여부"},
+    {"name": "create_time", "type": "DATETIME", "description": "생성시각"},
+    {"name": "modify_time", "type": "DATETIME", "description": "수정시각"},
+    "CLUSTER BY advertiser_id, campaign_id, adgroup_id"
   ],
   "tiktok_ads.report": [
-    {"name": "campaign_id", "type": "STRING", "description": "캠페인ID", "mode": "REQUIRED"},
-    {"name": "adgroup_id", "type": "STRING", "description": "광고그룹ID", "mode": "REQUIRED"},
-    {"name": "ad_id", "type": "STRING", "description": "광고ID", "mode": "REQUIRED"},
+    {"name": "advertiser_id", "type": "INTEGER", "description": "광고계정ID", "mode": "REQUIRED"},
+    {"name": "campaign_id", "type": "INTEGER", "description": "캠페인ID", "mode": "REQUIRED"},
+    {"name": "adgroup_id", "type": "INTEGER", "description": "광고그룹ID", "mode": "REQUIRED"},
+    {"name": "ad_id", "type": "INTEGER", "description": "광고ID", "mode": "REQUIRED"},
     {"name": "ad_type", "type": "STRING", "description": "광고유형", "mode": "REQUIRED"},
     {"name": "impression_count", "type": "INTEGER", "description": "노출수"},
     {"name": "click_count", "type": "INTEGER", "description": "클릭수"},
     {"name": "reach_count", "type": "INTEGER", "description": "도달수"},
     {"name": "ad_cost", "type": "INTEGER", "description": "광고비"},
     {"name": "conv_count", "type": "INTEGER", "description": "전환수"},
-    {"name": "ymd", "type": "DATE", "description": "날짜"},
+    {"name": "ymd", "type": "DATE", "description": "날짜", "mode": "REQUIRED"},
     "PARTITION BY ymd",
-    "CLUSTER BY campaign_id, adgroup_id"
+    "CLUSTER BY advertiser_id"
   ]
 }

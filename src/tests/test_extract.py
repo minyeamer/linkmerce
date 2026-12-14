@@ -1954,3 +1954,93 @@ class TestShoppingPartnerCenter:
             page = _configs.get("page", 1),
             page_size = _configs.get("page_size", 1000),
         )
+
+
+###################################################################
+############################ Tiktok Ads ###########################
+###################################################################
+
+@pytest.mark.tiktok_ads
+class TestTiktokAds:
+    """틱톡 광고 API 데이터 추출 테스트.
+    - tiktok.api.ads.Campaign
+    - tiktok.api.ads.AdGroup
+    - tiktok.api.ads.Ad
+    - tiktok.api.ads.SyncReport
+    - tiktok.api.ads.AsyncReport
+    """
+
+    def credentials(self, reader: YamlReader) -> dict:
+        _credentials = reader("tiktok.business_api.0")
+        return {"access_token": _credentials["access_token"]}
+
+    def test_campaign(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """틱톡 캠페인 목록을 조회하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.management.extract import Campaign
+        _configs = configs("tiktok.api.campaign")
+        Campaign(
+            configs = self.credentials(credentials),
+            parser = dump_extract(Campaign, format="json"),
+        ).extract(
+            advertiser_id = _configs["advertiser_id"],
+            fields = _configs.get("fields", None),
+            primary_status = _configs.get("primary_status", None),
+        )
+
+    def test_adgroup(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """틱톡 광고그룹 목록을 조회하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.management.extract import Adgroup
+        _configs = configs("tiktok.api.adgroup")
+        Adgroup(
+            configs = self.credentials(credentials),
+            parser = dump_extract(Adgroup, format="json"),
+        ).extract(
+            advertiser_id = _configs["advertiser_id"],
+            fields = _configs.get("fields", None),
+            primary_status = _configs.get("primary_status", None),
+        )
+
+    def test_ad(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """틱톡 광고 목록을 조회하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.management.extract import Ad
+        _configs = configs("tiktok.api.ad")
+        Ad(
+            configs = self.credentials(credentials),
+            parser = dump_extract(Ad, format="json"),
+        ).extract(
+            advertiser_id = _configs["advertiser_id"],
+            fields = _configs.get("fields", None),
+            primary_status = _configs.get("primary_status", None),
+        )
+
+    def test_sync_report(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
+        """틱톡 실시간 광고 성과를 조회하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.report.extract import SyncReport
+        _configs = configs("tiktok.api.sync_report")
+        SyncReport(
+            configs = self.credentials(credentials),
+            parser = dump_extract(SyncReport, format="json"),
+        ).extract(
+            advertiser_id = _configs["advertiser_id"],
+            start_date = _configs.get("start_date", yesterday),
+            end_date = _configs.get("end_date", ":start_date:"),
+            dimensions = _configs.get("dimensions", None),
+            metrics = _configs.get("metrics", None),
+        )
+
+    def test_async_report(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
+        """틱톡 대용량 광고 보고서를 조회하는 테스트."""
+        from linkmerce.core.tiktok.api.ads.report.extract import AsyncReport
+        _configs = configs("tiktok.api.async_report")
+        AsyncReport(
+            configs = self.credentials(credentials),
+            parser = dump_extract(AsyncReport, format="csv"),
+        ).extract(
+            advertiser_id = _configs["advertiser_id"],
+            start_date = _configs.get("start_date", yesterday),
+            end_date = _configs.get("end_date", ":start_date:"),
+            dimensions = _configs.get("dimensions", None),
+            metrics = _configs.get("metrics", None),
+            wait_seconds = _configs.get("wait_seconds", 60),
+            wait_interval = _configs.get("wait_interval", 1),
+        )

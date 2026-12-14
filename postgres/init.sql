@@ -1929,34 +1929,57 @@ CREATE TABLE IF NOT EXISTS ss_hcenter.sales (
 
 -- [틱톡 광고 캠페인 보고서]
 CREATE TABLE IF NOT EXISTS tiktok_ads.campaign (
-    campaign_id TEXT NOT NULL -- 캠페인ID
+    advertiser_id BIGINT NOT NULL -- 광고계정ID
+  , campaign_id BIGINT NOT NULL -- 캠페인ID
   , campaign_name TEXT -- 캠페인명
+  , campaign_type TEXT -- 캠페인유형
+  , objective_type TEXT -- 캠페인목적
+  , is_enabled BOOLEAN -- 사용여부
+  , is_deleted BOOLEAN -- 삭제여부
+  , budget INTEGER -- 예산
+  , create_time TIMESTAMP -- 생성시각
+  , modify_time TIMESTAMP -- 수정시각
   , PRIMARY KEY (campaign_id)
 );
 
 -- [틱톡 광고그룹 보고서]
 CREATE TABLE IF NOT EXISTS tiktok_ads.adgroup (
-    adgroup_id TEXT NOT NULL -- 광고그룹ID
+    advertiser_id BIGINT NOT NULL -- 광고계정ID
+  , campaign_id BIGINT NOT NULL -- 캠페인ID
+  , adgroup_id BIGINT NOT NULL -- 광고그룹ID
   , adgroup_name TEXT -- 광고그룹명
-  , campaign_id TEXT NOT NULL -- 캠페인ID
+  , shopping_ads_type TEXT -- 쇼핑광고유형
+  , product_source TEXT -- 상품소스
+  , promotion_type TEXT -- 프로모션유형
+  , optimization_event TEXT -- 최적화이벤트
+  , optimization_goal TEXT -- 최적화목표
+  , is_enabled BOOLEAN -- 사용여부
+  , is_deleted BOOLEAN -- 삭제여부
+  , create_time TIMESTAMP -- 생성시각
+  , modify_time TIMESTAMP -- 수정시각
   , PRIMARY KEY (adgroup_id)
 );
 
 -- [틱톡 광고 광고 보고서]
 CREATE TABLE IF NOT EXISTS tiktok_ads.ad (
-    ad_id TEXT NOT NULL -- 광고ID
+    advertiser_id BIGINT NOT NULL -- 광고계정ID
+  , campaign_id BIGINT NOT NULL -- 캠페인ID
+  , adgroup_id BIGINT NOT NULL -- 광고그룹ID
+  , ad_id BIGINT NOT NULL -- 광고ID
   , ad_name TEXT -- 광고명
-  , campaign_id TEXT NOT NULL -- 캠페인ID
-  , adgroup_id TEXT NOT NULL -- 광고그룹ID
-  , landing_url TEXT -- 랜딩주소
+  , is_enabled BOOLEAN -- 사용여부
+  , is_deleted BOOLEAN -- 삭제여부
+  , create_time TIMESTAMP -- 생성시각
+  , modify_time TIMESTAMP -- 수정시각
   , PRIMARY KEY (ad_id)
 );
 
 -- [틱톡 광고 일별 광고 보고서]
 CREATE TABLE IF NOT EXISTS tiktok_ads.report (
-    campaign_id TEXT NOT NULL -- 캠페인ID
-  , adgroup_id TEXT NOT NULL -- 광고그룹ID
-  , ad_id TEXT NOT NULL -- 광고ID
+    advertiser_id BIGINT NOT NULL -- 광고계정ID
+  , campaign_id BIGINT NOT NULL -- 캠페인ID
+  , adgroup_id BIGINT NOT NULL -- 광고그룹ID
+  , ad_id BIGINT NOT NULL -- 광고ID
   , ad_type TEXT NOT NULL -- 광고유형
   , impression_count INTEGER -- 노출수
   , click_count INTEGER -- 클릭수

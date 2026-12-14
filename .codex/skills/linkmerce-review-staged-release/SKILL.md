@@ -19,6 +19,8 @@ Read `references/release-contract.md` and `references/commit-scopes.md` complete
 4. Compare `pyproject.toml` and `uv.lock` versions when either is staged.
 5. Trace cross-layer names, paths, tables, selectors, schedule, credentials, and return contracts.
 
+Interpret `git diff --cached --check` in context. Trailing spaces inside a docstring or Markdown text may intentionally encode a hard line break (two or more spaces before the newline). When the surrounding content confirms that purpose, classify the line as intentional documentation syntax rather than a blocking whitespace defect. Continue to report unrelated trailing whitespace and blank lines at end of file as errors.
+
 Use the read-only summary helper:
 
 ```powershell

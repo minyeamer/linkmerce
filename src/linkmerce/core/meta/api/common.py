@@ -35,7 +35,7 @@ class MetaApi(Extractor):
     def access_token(self) -> int | str:
         return self.get_config("access_token")
 
-    def request_json_safe(self, **kwargs):
+    def request_json_safe(self, **kwargs) -> dict:
         """요청 중 `access_token`이 만료되면 `OAuthException`을 발생시킨다."""
         response = super().request_json_safe(**kwargs)
         if isinstance(response, dict) and ("error" in response) and isinstance(response["error"], dict):

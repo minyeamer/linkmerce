@@ -77,7 +77,7 @@ class Campaign(CoupangAds):
     def count_total(self, response: dict, **kwargs) -> int:
         """HTTP 응답에서 전체 캠페인 수를 추출한다."""
         from linkmerce.utils.nested import hier_get
-        return hier_get(response, ["pageInfo", "totalCount"])
+        return hier_get(response, "pageInfo.totalCount")
 
     def request_json_with_timeout(self, max_retries: int = 5, **kwargs) -> dict:
         """요청 후 타임아웃(Timeout)이 발생하면 `max_retries` 횟수만큼 성공할 때까지 재시도한다."""

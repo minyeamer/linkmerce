@@ -311,12 +311,82 @@ class HtmlTransformer(ResponseTransformer):
         return self.extend_fields(item, extends, **kwargs)
 
 
+class CsvTransformer(JsonTransformer):
+    """CSV 응답 데이터를 JSON 형식으로 변환하는 클래스.
+
+    아래 6단계 파이프라인을 통해 HTTP 응답 데이터를 처리한다:
+    1. `assert_valid_response` - HTTP 응답 데이터의 타입 및 유효성 검증
+    2. `get_scope` - CSV 데이터 불러오기 전 작업, 필요 시 구현
+    3. `parse` - CSV 데이터를 JSON 형식으로 불러오고 필드 선택에 용이한 데이터 구조로 변환
+    4. `select_fields` - 변환된 데이터에서 필요한 필드만 추출
+    5. `select_and_extend` - 필드 선택과 파생 필드 생성을 연결해 개별 항목 처리
+    6. `extend_fields` - 필드 선택 결과에 파생 필드 생성 또는 값 변환
+
+    주요 설정 변수:
+    - `header` - CSV 헤더 행 번호 (1부터 시작)
+    - `delimiter` - CSV 열 구분 문자 (기본값은 ",")
+    - `lineterminator` - CSV 행 종료 문자열 (기본값은 "\\r\\n")
+    - `encoding` - CSV 문자 인코딩 (기본값은 "utf-8")
+    - `fields` - `select_values` 함수에 전달할 스키마 정의
+    - `extends` - 각 행마다 공통으로 추가할 기본 키-값 목록
+    - `on_missing` - 필드 조회 실패 시 동작 (`raise` 또는 `ignore`)
+    """
+
+    header: int = 1
+    delimiter: str = ","
+    lineterminator: str = "\r\n"
+    encoding: str | None = "utf-8"
+    fields: dict[str, str] | None = None
+    extends: dict | None = None
+    on_missing: Literal["ignore", "raise"] = "raise"
+
+    def pre_init(
+            self,
+            header: int = 1,
+            delimiter: str = ",",
+            lineterminator: str = "\r\n",
+            encoding: str | None = "utf-8",
+            **kwargs
+        ):
+        if header is not None:
+            self.header = header
+        if delimiter is not None:
+            self.delimiter = delimiter
+        if lineterminator is not None:
+            self.lineterminator = lineterminator
+        if encoding is not None:
+            self.encoding = encoding
+
+    def transform(self, obj: bytes | str | Path, **kwargs) -> list[dict]:
+        """CSV 데이터 검증 > CSV 데이터 불러오기 > 필드 선택 및 변환 순서로 파이프라인을 실행한다."""
+        return super().transform(obj, **kwargs)
+
+    def assert_valid_response(self, obj: bytes | str | Path, **kwargs):
+        """HTTP 응답 데이터를 검증해야 한다면 해당 메서드를 구현한다."""
+        ...
+
+    def get_scope(self, obj: bytes | str | Path, **kwargs) -> bytes | str | Path:
+        """CSV 데이터를 불러오기 전에 HTTP 응답 데이터를 변환해야 한다면 해당 메서드를 구현한다."""
+        return obj
+
+    def parse(self, obj: bytes | str | Path, **kwargs) -> list[dict]:
+        """CSV 데이터를 파싱해 JSON 형식으로 불러온다."""
+        from linkmerce.utils.excel import csv2json
+        return csv2json(
+            obj,
+            header = self.header,
+            delimiter = self.delimiter,
+            lineterminator = self.lineterminator,
+            encoding = self.encoding
+        )
+
+
 class ExcelTransformer(JsonTransformer):
     """Excel(openpyxl) 응답 데이터를 JSON 형식으로 변환하는 클래스.
 
     아래 6단계 파이프라인을 통해 HTTP 응답 데이터를 처리한다:
     1. `assert_valid_response` - HTTP 응답 데이터의 타입 및 유효성 검증
-    2. `get_scope` - 엑셀 불러오기 전 작업, 필요 시 구현
+    2. `get_scope` - 엑셀 파일 불러오기 전 작업, 필요 시 구현
     3. `parse` - 엑셀 시트를 JSON 형식으로 불러오고 필드 선택에 용이한 데이터 구조로 변환
     4. `select_fields` - 변환된 데이터에서 필요한 필드만 추출
     5. `select_and_extend` - 필드 선택과 파생 필드 생성을 연결해 개별 항목 처리
@@ -351,7 +421,7 @@ class ExcelTransformer(JsonTransformer):
         ...
 
     def get_scope(self, obj: bytes | str | Path, **kwargs) -> bytes | str | Path:
-        """엑셀 불러오기 전 HTTP 응답 데이터를 변환해야 한다면 해당 메서드를 구현한다."""
+        """엑셀 파일을 불러오기 전에 HTTP 응답 데이터를 변환해야 한다면 해당 메서드를 구현한다."""
         return obj
 
     def parse(self, obj: bytes | str | Path, **kwargs) -> list[dict]:
@@ -389,7 +459,7 @@ class DBTransformer(Transformer, metaclass=ABCMeta):
     queries: list[str] = ["create", "bulk_insert"]
     tables: dict[TableKey, TableName] = {"table": "data"}
     parser: (
-        Literal["json", "html", "excel"] |
+        Literal["json", "html", "csv", "excel"] |
         type[ResponseTransformer] |
         dict[TableKey, type[ResponseTransformer]] |
         None
@@ -485,7 +555,7 @@ class DBTransformer(Transformer, metaclass=ABCMeta):
     def parse(self, obj: Any, **kwargs) -> list | dict[TableKey, list]:
         """`parser` 설정에 따라 원본 데이터를 파싱해 삽입 가능한 형태로 변환한다.
 
-        - `parser`가 문자열(`"json"`, `"html"`, `"excel"`) -> 해당 `ResponseTransformer`를 사용한다.
+        - `parser`가 문자열(`"json"`, `"html"`, `"csv"`, `"excel"`) -> 해당 `ResponseTransformer`를 사용한다.
         - `parser`가 클래스 -> 해당 클래스를 인스턴스화해 `transform` 메서드로 원본 데이터를 변환한다.
         - `parser`가 `dict` -> 테이블 별칭별로 각 파서를 실행해 `{테이블_별칭: list}` 형태로 반환한다.
         - `parser`가 `None` -> 원본 데이터를 그대로 반환한다.
@@ -501,6 +571,8 @@ class DBTransformer(Transformer, metaclass=ABCMeta):
                 return JsonTransformer(**config).transform(obj, **kwargs)
             elif self.parser == "html":
                 return HtmlTransformer(**config).transform(obj, **kwargs)
+            elif self.parser == "csv":
+                return CsvTransformer(**config).transform(obj, **kwargs)
             elif self.parser == "excel":
                 return ExcelTransformer(**config).transform(obj, **kwargs)
         elif self.parser is None:
@@ -676,7 +748,7 @@ class DuckDBTransformer(DBTransformer):
     queries: list[str] = ["create", "bulk_insert"]
     tables: dict[TableKey, TableName] = {"table": "data"}
     parser: (
-        Literal["json", "html", "excel"] |
+        Literal["json", "html", "csv", "excel"] |
         type[ResponseTransformer] |
         dict[TableKey, type[ResponseTransformer]] |
         None

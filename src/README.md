@@ -21,7 +21,7 @@ DuckDB 기반 변환을 거쳐 BigQuery, PostgreSQL, Google Sheets 같은 외부
 ## 한눈에 보기
 
 - **패키지명**: `linkmerce`
-- **버전**: `1.1.1`
+- **버전**: `1.1.2`
 - **Python**: `>=3.12`
 - **핵심 의존성**: `aiohttp`, `requests`, `duckdb`, `bs4`, `openpyxl`, `ruamel-yaml`, `tqdm`
 
@@ -54,6 +54,7 @@ src/linkmerce/
 │   ├── sabangnet/
 │   ├── searchad/
 │   ├── smartstore/
+│   ├── tiktok.py
 │   ├── common.py
 │   └── config.py
 ├── common/
@@ -75,7 +76,8 @@ src/linkmerce/
 │   ├── naver/
 │   ├── sabangnet/
 │   ├── searchad/
-│   └── smartstore/
+│   ├── smartstore/
+│   └── tiktok/
 ├── extensions/
 │   ├── bigquery.py
 │   ├── postgres.py
@@ -201,10 +203,11 @@ HTTP 응답 데이터를 SQL 문으로 다룰 수 있는 JSON 형식으로
 5. `select_and_extend`: 필드 선택과 파생 필드 생성을 연결해 개별 항목 처리
 6. `extend_fields`: 필드 선택 결과에 파생 필드 생성 또는 값 변환
 
-`common/transform.py` 모듈 내에 정의된 `ResponseTransformer` 파생 클래스는 아래 3가지가 있다.
+`common/transform.py` 모듈 내에 정의된 `ResponseTransformer` 파생 클래스는 아래 4가지가 있다.
 1. `JsonTransformer`: `dict` 또는 `list` 형식의 JSON 응답 데이터를 변환한다.
 2. `HtmlTransformer`: `BeautifulSoup`으로 파싱할 수 있는 HTML 소스코드를 변환한다.
-3. `ExcelTransformer`: 엑셀 `bytes`를 `openpyxl` 라이브러리로 읽어서 변환한다.
+3. `CsvTransformer`: CSV `bytes`를 `csv` 라이브러리로 읽어서 변환한다.
+4. `ExcelTransformer`: 엑셀 `bytes`를 `openpyxl` 라이브러리로 읽어서 변환한다.
 
 #### 2. `DBTransformer`
 
@@ -273,6 +276,7 @@ core/{platform}/{hostname}/{category}/
 | `searchad` | `gfa` | `report` | 네이버 성과형 디스플레이 광고 | 광고 보고서 |
 | `smartstore` | `api` | `bizdata`, `order`, `product`, `settlement` | 네이버 커머스 API | 카테고리, 주문, 상품, 통계 |
 | `smartstore` | `hcenter` | `catalog`, `pageview`, `sales` | 네이버 쇼핑파트너센터 | 매출, 방문 통계, 카탈로그/상품 |
+| `tiktok` | `api` | `ads` | 틱톡 Marketing API | 캠페인, 광고 그룹, 광고, 일별 보고서 |
 
 `core/` 경로의 플랫폼과 호스트명 조합은 `api/`의 하위 경로와 대응된다.
 

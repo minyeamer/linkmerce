@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from linkmerce.common.transform import ExcelTransformer, DuckDBTransformer
+from linkmerce.common.transform import CsvTransformer, DuckDBTransformer
 
 from typing import TYPE_CHECKING
 
@@ -26,10 +26,10 @@ def _cast(type: ColumnType) -> Callable[[str], str | float | int | dt.date]:
         return lambda x: x
 
 
-class AdvancedReport(ExcelTransformer):
+class AdvancedReport(CsvTransformer):
     """네이버 광고주센터의 다차원 보고서 다운로드 결과를 파싱하는 클래스.
 
-    **NOTE** `ExcelTransformer`의 5단계 파이프라인을 따른다.
+    **NOTE** `CsvTransformer`의 6단계 파이프라인을 따른다.
 
     Attributes
     ----------
