@@ -1548,6 +1548,14 @@
     "PARTITION BY payment_date",
     "CLUSTER BY mall_seq"
   ],
+  "tiktok_ads.account": [
+    {"name": "advertiser_id", "type": "INTEGER", "description": "광고계정ID", "mode": "REQUIRED"},
+    {"name": "userid", "type": "STRING", "description": "아이디"},
+    {"name": "account_name", "type": "STRING", "description": "계정명"},
+    {"name": "account_seq", "type": "INTEGER", "description": "계정순번"},
+    {"name": "corp_name", "type": "STRING", "description": "운영사업자"},
+    {"name": "bundle_brand_ids", "type": "STRING", "description": "연결브랜드ID"}
+  ],
   "tiktok_ads.campaign": [
     {"name": "advertiser_id", "type": "INTEGER", "description": "광고계정ID", "mode": "REQUIRED"},
     {"name": "campaign_id", "type": "INTEGER", "description": "캠페인ID", "mode": "REQUIRED"},

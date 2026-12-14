@@ -74,6 +74,14 @@ FROM {{ source('meta_ads', 'account') }}
 UNION ALL
 
 SELECT
+    'adop0006' AS shop_id
+  , CAST(advertiser_id AS STRING) AS account_no
+  , corp_name
+FROM {{ source('tiktok_ads', 'account') }}
+
+UNION ALL
+
+SELECT
     'adop0009' AS shop_id
   , CAST(account_no AS STRING) AS account_no
   , corp_name
@@ -87,12 +95,3 @@ SELECT
   , CAST(space_id AS STRING) AS account_no
   , corp_name
 FROM {{ source('naver_connect', 'space') }}
-
-UNION ALL
-
-SELECT
-    'adop0006' AS shop_id
-  , CAST(account_no AS STRING) AS account_no
-  , corp_name
-FROM {{ source('sabangnet', 'account') }}
-WHERE account_no = 5043630

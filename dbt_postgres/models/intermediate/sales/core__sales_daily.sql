@@ -203,6 +203,18 @@ WITH{#
   GROUP BY ymd, account_id, product_id
 ),{#
 
+#} tiktok_insight_daily AS (
+  SELECT
+      'adop0006' AS shop_id
+    , advertiser_id::text AS account_no
+    , product_id
+    , SUM(ad_cost) AS ad_cost
+    , ymd AS order_date
+  FROM {{ ref('tiktok_ads__insight_daily') }}
+  WHERE ymd BETWEEN {{ pg_batch_start_date() }} AND {{ pg_batch_end_date() }}
+  GROUP BY ymd, advertiser_id, product_id
+),{#
+
 #} dable_report_daily AS (
   SELECT
       'adop0009' AS shop_id
@@ -225,18 +237,6 @@ WITH{#
   FROM {{ ref('naver_connect__insight_daily') }}
   WHERE ymd BETWEEN {{ pg_batch_start_date() }} AND {{ pg_batch_end_date() }}
   GROUP BY ymd, space_id, product_id
-),{#
-
-#} tiktok_report_daily AS (
-  SELECT
-      'adop0006' AS shop_id
-    , '5043630' AS account_no
-    , product_id
-    , SUM(ad_cost) AS ad_cost
-    , ymd AS order_date
-  FROM {{ ref('tiktok_ads__report_daily') }}
-  WHERE ymd BETWEEN {{ pg_batch_start_date() }} AND {{ pg_batch_end_date() }}
-  GROUP BY ymd, product_id
 ),{#
 
 #} extra_ads_insight_daily AS (
@@ -428,11 +428,11 @@ WITH{#
     UNION ALL
     (SELECT * FROM meta_ads_insight_daily)
     UNION ALL
+    (SELECT * FROM tiktok_insight_daily)
+    UNION ALL
     (SELECT * FROM dable_report_daily)
     UNION ALL
     (SELECT * FROM naver_connect_insight_daily)
-    UNION ALL
-    (SELECT * FROM tiktok_report_daily)
     UNION ALL
     (SELECT * FROM extra_ads_insight_daily)
   ) AS t_

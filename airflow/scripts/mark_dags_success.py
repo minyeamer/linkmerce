@@ -53,6 +53,7 @@ SCHEDULED_DAGS = {
     "ebay_auction_ads": last_cron_utc("20 8 * * *"), # 08:20 KST
     "coupang_settlement": last_cron_utc("30 8 * * *"), # 08:30 KST
     "ebay_gmarket_ads": last_cron_utc("40 8 * * *"), # 08:40 KST
+    "tiktok_ads": last_cron_utc("10 9 * * *"), # 09:10 KST
     "coupang_rocket_sales": last_cron_utc("0 9 * * *"), # 09:00 KST
     "coupang_ads": last_cron_utc("5 9 * * *"), # 09:05 KST
     "ebay_item": last_cron_utc("10 23 * * *"), # 23:10 KST

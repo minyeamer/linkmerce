@@ -87,7 +87,7 @@ FROM UNNEST([
     STRUCT(0 AS seq, 'VIDEO' AS code, '동영상 쇼핑 광고' AS description)
   , STRUCT(1 AS seq, 'LIVE' AS code, '라이브 쇼핑 광고' AS description)
   , STRUCT(2 AS seq, 'PRODUCT_SHOPPING_ADS' AS code, '상품 쇼핑 광고' AS description)
-  , STRUCT(3 AS seq, 'CATALOG_LISTING_ADS' AS code, '카탈로그 리스팅 광고' AS description)
+  , STRUCT(3 AS seq, 'CATALOG_LISTING_ADS' AS code, '카탈로그 상품 목록 광고' AS description)
   , STRUCT(4 AS seq, 'UNSET' AS code, '설정되지 않음' AS description)
 ]);
 
@@ -95,7 +95,7 @@ FROM UNNEST([
 SELECT *
 FROM UNNEST([
     STRUCT(0 AS seq, 'UNSET' AS code, '설정되지 않음' AS description)
-  , STRUCT(1 AS seq, 'CATALOG' AS code, '카탈로그' AS description)
+  , STRUCT(1 AS seq, 'CATALOG' AS code, '상품 카탈로그' AS description)
   , STRUCT(2 AS seq, 'STORE' AS code, 'TikTok Shop' AS description)
   , STRUCT(3 AS seq, 'SHOWCASE' AS code, 'TikTok 쇼케이스' AS description)
 ]);

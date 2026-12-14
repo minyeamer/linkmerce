@@ -210,6 +210,7 @@ sources:
   - name: tiktok_ads
     schema: tiktok_ads
     tables:
+      - name: account
       - name: campaign
       - name: adgroup
       - name: ad

@@ -276,7 +276,7 @@ core/{platform}/{hostname}/{category}/
 | `searchad` | `gfa` | `report` | 네이버 성과형 디스플레이 광고 | 광고 보고서 |
 | `smartstore` | `api` | `bizdata`, `order`, `product`, `settlement` | 네이버 커머스 API | 카테고리, 주문, 상품, 통계 |
 | `smartstore` | `hcenter` | `catalog`, `pageview`, `sales` | 네이버 쇼핑파트너센터 | 매출, 방문 통계, 카탈로그/상품 |
-| `tiktok` | `api` | `ads` | 틱톡 Marketing API | 캠페인, 광고 그룹, 광고, 일별 보고서 |
+| `tiktok` | `api` | `ads` | 틱톡 API | 광고 |
 
 `core/` 경로의 플랫폼과 호스트명 조합은 `api/`의 하위 경로와 대응된다.
 

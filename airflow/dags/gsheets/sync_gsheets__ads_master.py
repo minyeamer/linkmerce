@@ -117,6 +117,21 @@ with DAG(
         )
 
 
+    def dbt_bigquery_tiktok_ads_master_group() -> DbtTaskGroup:
+        from dbt_cosmos import dynamic_mapping_dbt_bigquery
+        return dynamic_mapping_dbt_bigquery(
+            group_id = "dbt_bigquery_tiktok_ads_master",
+            selector = "tiktok_ads_master",
+        )
+
+    def dbt_postgres_tiktok_ads_master_group() -> DbtTaskGroup:
+        from dbt_cosmos import dynamic_mapping_dbt_postgres
+        return dynamic_mapping_dbt_postgres(
+            group_id = "dbt_postgres_tiktok_ads_master",
+            selector = "tiktok_ads_master",
+        )
+
+
     configs = read_configs()
     sync_result = dual_load_from_gsheets(configs)
 
@@ -129,4 +144,6 @@ with DAG(
         dbt_postgres_meta_ads_master_group(),
         dbt_bigquery_searchad_master_group(),
         dbt_postgres_searchad_master_group(),
+        dbt_bigquery_tiktok_ads_master_group(),
+        dbt_postgres_tiktok_ads_master_group(),
     ]

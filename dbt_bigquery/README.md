@@ -155,10 +155,14 @@ dbt_bigquery/models/intermediate/ads/
 │   ├── searchad__contract_master
 │   ├── searchad__contract_daily
 │   └── searchad__insight_daily
+├── tiktok_ads/
+│   ├── tiktok_ads__campaign_master
+│   ├── tiktok_ads__adgroup_master
+│   ├── tiktok_ads__ad_master
+│   └── tiktok_ads__insight_daily
 ├── core__opex_daily
 ├── dable__report_daily
 ├── naver_connect__insight_daily
-├── tiktok_ads__report_daily
 └── relation__ad_id_to_ranged_sbn_ids
 ```
 
@@ -280,7 +284,8 @@ dbt_bigquery/models/marts/ads/
 ├── ebay_ads__report_daily
 ├── google_ads__report_daily
 ├── meta_ads__report_daily
-└── searchad__report_daily
+├── searchad__report_daily
+└── tiktok_ads__report_daily
 ```
 
 플랫폼별 `report_daily` 모델은 대응되는 플랫폼별 `insight_daily` 및 `master` 모델을

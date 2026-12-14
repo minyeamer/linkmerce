@@ -1927,6 +1927,17 @@ CREATE TABLE IF NOT EXISTS ss_hcenter.sales (
 -- tiktok_ads  (틱톡 광고)
 -- ============================================================
 
+-- [틱톡 광고 계정]
+CREATE TABLE IF NOT EXISTS tiktok_ads.account (
+    advertiser_id BIGINT NOT NULL -- 광고계정ID
+  , userid TEXT -- 아이디
+  , account_name TEXT -- 계정명
+  , account_seq BIGINT -- 계정순번
+  , corp_name TEXT -- 운영사업자
+  , bundle_brand_ids TEXT -- 연결브랜드ID
+  , PRIMARY KEY (advertiser_id)
+);
+
 -- [틱톡 광고 캠페인 보고서]
 CREATE TABLE IF NOT EXISTS tiktok_ads.campaign (
     advertiser_id BIGINT NOT NULL -- 광고계정ID

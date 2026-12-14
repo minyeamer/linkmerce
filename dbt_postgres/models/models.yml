@@ -21,9 +21,6 @@ models:
   - name: "naver_connect__insight_daily"
     description: "네이버 쇼핑 커넥트 판매 실적을 스토어 상품코드 기반의 SKU 단위로 세분화하고 집계 기준과 집계 항목만 남긴 일별 파티션 모델"
 
-  - name: "tiktok_ads__report_daily"
-    description: "틱톡 광고 보고서를 광고 매칭 기반의 SKU 단위로 세분화하고 집계 기준과 집계 항목만 남긴 일별 파티션 모델"
-
   - name: "relation__ad_id_to_ranged_sbn_ids"
     description: "광고 ID와 사방넷 품번코드 매핑을 리뉴얼 상품 규칙에 따라 시작/종료 기간 단위로 구분한 공통 매핑 모델"
 
@@ -99,6 +96,20 @@ models:
 
   - name: "relation__smt_prd_to_ranged_sbn_ids"
     description: "스마트스토어 상품코드와 사방넷 품번코드 매핑을 리뉴얼 상품 규칙에 따라 시작/종료 기간 단위로 구분한 공통 매핑 모델"
+
+  # intermediate > ads > tiktok_ads
+
+  - name: "tiktok_ads__campaign_master"
+    description: "틱톡 광고 캠페인 테이블에서 코드를 한글 라벨로 바꾸고 순번을 추가한 마스터 모델"
+
+  - name: "tiktok_ads__adgroup_master"
+    description: "틱톡 광고그룹 테이블과 캠페인 테이블을 결합하면서 코드를 한글 라벨로 바꾸고 순번을 추가한 마스터 모델"
+
+  - name: "tiktok_ads__ad_master"
+    description: "틱톡 광고 테이블과 캠페인/광고그룹 테이블을 결합하면서 코드를 한글 라벨로 바꾸고 순번을 추가한 마스터 모델"
+
+  - name: "tiktok_ads__insight_daily"
+    description: "틱톡 광고 보고서를 광고 매칭 기반의 SKU 단위로 세분화하고 집계 기준과 집계 항목만 남긴 일별 파티션 모델"
 
   # intermediate > benchmark > naver_shp
 
@@ -223,6 +234,9 @@ models:
 
   - name: "searchad__report_daily"
     description: "일별로 요약된 검색광고/GFA 보고서 및 계약 내역과 소재/상품 마스터 테이블을 결합해 통합 광고 보고서를 조회하기 위한 테이블 함수"
+
+  - name: "tiktok_ads__report_daily"
+    description: "일별로 요약된 틱톡 광고 성과와 광고/상품 마스터 테이블을 결합해 통합 광고 보고서를 조회하기 위한 테이블 함수"
 
   # marts > benchmark
 

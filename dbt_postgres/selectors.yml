@@ -310,11 +310,11 @@ selectors:
 
   # Airflow Dags - tiktok_ads
   - name: tiktok_ads
-    description: "'tiktok_ads' Dag 실행 후 틱톡 광고 목록 및 성과 변동을 매출에 반영"
+    description: "'tiktok_ads' Dag 실행 후 틱톡 광고 목록 및 실적 변동을 매출에 반영"
     definition:
       union:
-        - method: fqn
-          value: intermediate.ads.tiktok_ads__report_daily
+        - method: path
+          value: models/intermediate/ads/tiktok_ads
         - method: fqn
           value: intermediate.sales.core__sales_daily
 
@@ -396,6 +396,16 @@ selectors:
           value: intermediate.ads.searchad.searchad__adgroup_master
         - method: fqn
           value: intermediate.ads.searchad.searchad__ad_master
+  - name: tiktok_ads_master
+    description: "틱톡 광고 캠페인/광고그룹/광고 목록 업데이트"
+    definition:
+      union:
+        - method: fqn
+          value: intermediate.ads.tiktok_ads.tiktok_ads__campaign_master
+        - method: fqn
+          value: intermediate.ads.tiktok_ads.tiktok_ads__adgroup_master
+        - method: fqn
+          value: intermediate.ads.tiktok_ads.tiktok_ads__ad_master
 
   # Custom - ads
   - name: adreport
@@ -414,6 +424,8 @@ selectors:
           value: marts.ads.meta_ads__report_daily
         - method: fqn
           value: marts.ads.searchad__report_daily
+        - method: fqn
+          value: marts.ads.tiktok_ads__report_daily
 
   # Custom - benchmark
   - name: naver_sales

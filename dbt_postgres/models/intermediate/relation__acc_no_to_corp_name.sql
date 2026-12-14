@@ -66,6 +66,14 @@ FROM {{ source('meta_ads', 'account') }}{#
 #} UNION ALL{#
 
 #} SELECT
+    'adop0006' AS shop_id
+  , advertiser_id::text AS account_no
+  , corp_name
+FROM {{ source('tiktok_ads', 'account') }}{#
+
+#} UNION ALL{#
+
+#} SELECT
     'adop0009' AS shop_id
   , account_no::text AS account_no
   , corp_name
@@ -78,13 +86,4 @@ WHERE account_no = 5000837{#
     'adop0010' AS shop_id
   , space_id::text AS account_no
   , corp_name
-FROM {{ source('naver_connect', 'space') }}{#
-
-#} UNION ALL{#
-
-#} SELECT
-    'adop0006' AS shop_id
-  , account_no::text AS account_no
-  , corp_name
-FROM {{ source('sabangnet', 'account') }}
-WHERE account_no = 5043630
+FROM {{ source('naver_connect', 'space') }}

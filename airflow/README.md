@@ -220,7 +220,7 @@ Dag 파일명과 Dag ID는 다를 수 있다.
 | `dable_ads` | 매일 `07:30` | 데이블 광고 ETL |
 | `google_ads` | 매일 `07:50` | 구글 광고 ETL |
 | `meta_ads` | 매일 `07:40` | 메타 광고 ETL |
-| `tiktok_ads` | 트리거 전용 | 틱톡 광고 보고서 ETL 후 광고 dbt 모델 실행 |
+| `tiktok_ads` | 매일 `09:10` | 틱톡 광고 ETL |
 
 ### 카페24 (cafe24)
 
@@ -377,7 +377,7 @@ platform: [
     cafe24, cj-eflexs, cj-loisparcel, coupang-ads, coupang-api, coupang-wing, dable,
     auction-ad, gmarket-adc, esmplus, ecount, google-ads, gsheets,
     meta-ads, naver-hcenter, naver-main, naver-shop, postgres,
-    sabangnet, searchad, smartstore
+    sabangnet, searchad, smartstore, "tiktok-ads"
 ]
 plugin: [ dbt, playwright, rest-api ]
 priority: [ high, medium, low ]

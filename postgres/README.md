@@ -118,7 +118,8 @@ ${POSTGRES_DATA_DIR:-./data} -> /var/lib/postgresql
 | `dable` | 데이블 광고 데이터 |
 | `ebay`, `ebay_ads` | ESM PLUS 상품, AUCTION/Gmarket 광고센터 데이터 |
 | `ecount` | 이카운트 상품 및 재고 데이터 |
-| `google_ads`, `meta_ads` | 구글 및 메타 광고 데이터 |
+| `google_ads` | 구글 광고 데이터 |
+| `meta_ads` | 메타 광고 데이터 |
 | `naver_connect` | 네이버 브랜드 커넥트 데이터 |
 | `naver_shp` | 네이버 쇼핑 검색 데이터 |
 | `relation` | 외부 시스템 간 식별자 매핑 |
