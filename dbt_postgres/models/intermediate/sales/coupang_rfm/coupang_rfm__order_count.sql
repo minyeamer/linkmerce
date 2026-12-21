@@ -13,47 +13,66 @@
 
 WITH{#
 
+-- order_status IN (0, 3, 6, 7)
+
 #} product_renewal_mapping AS (
   {{ core__product_renewal_mapping() }}
 ),{#
 
--- order_status IN (0, 1, 3, 6)
-
-#} rocket_sales AS (
+#} rocket_settlement AS (
   SELECT
       order_id
     , option_id
     , vendor_id
-    , MAX(settlement_type) AS order_status
+    , (CASE MAX(settlement_type) FILTER (WHERE settlement_type IN (0, 1))
+        WHEN 1 THEN 3
+        WHEN 0 THEN 0
+        ELSE 7
+      END) AS order_status
     , SUM(order_quantity) AS order_quantity
-    , MAX(sales_date) AS sales_date
-  FROM {{ source('coupang_rfm', 'sales') }}
-  WHERE sales_date
-    BETWEEN DATE '{{ pg_week_start_date("ds_start_date") }}'
-    AND DATE '{{ pg_week_end_date("ds_end_date") }}'
-  GROUP BY order_id, option_id, vendor_id
+    , MAX(payment_dt::date) AS order_date
+  FROM {{ source('coupang_rfm', 'settlement') }}
+  WHERE payment_dt >= {{ pg_batch_start_date() }}::timestamp without time zone
+    AND payment_dt < ({{ pg_batch_end_date() }} + 1)::timestamp without time zone
+  GROUP BY vendor_id, order_id, option_id
 ),{#
 
-#} bundle_product_order AS (
+#} rocket_order AS (
   SELECT
-      ord.order_id
-    , ord.vendor_id
-    , ord.option_id
+      order_id
+    , option_id
+    , vendor_id
+    , SUM(order_quantity) AS order_quantity
+    , MAX(payment_dt::date) AS order_date
+  FROM {{ source('coupang_rfm', 'order') }}
+  WHERE payment_dt >= {{ pg_batch_start_date() }}::timestamp without time zone
+    AND payment_dt < ({{ pg_batch_end_date() }} + 1)::timestamp without time zone
+  GROUP BY vendor_id, order_id, option_id
+),{#
+
+#} order_detail AS (
+  SELECT
+      COALESCE(stl.order_id, ord.order_id) AS order_id
+    , COALESCE(stl.vendor_id, ord.vendor_id) AS vendor_id
     , COALESCE(
           rel.bundle_product_ids
         , vdr.bundle_brand_ids
         , '200000'
       ) AS bundle_product_ids
-    , ord.order_status
-    , ord.order_quantity
-    , ord.sales_date AS order_date
-  FROM rocket_sales AS ord
+    , (CASE
+        WHEN (stl.order_status = 7) AND (ord.order_date IS NULL) THEN 7
+        ELSE COALESCE(NULLIF(stl.order_status, 7), 0)
+      END) AS order_status
+    , COALESCE(stl.order_quantity, ord.order_quantity, 0) AS order_quantity
+    , COALESCE(stl.order_date, ord.order_date) AS order_date
+  FROM rocket_settlement AS stl
+  FULL OUTER JOIN rocket_order AS ord
+    USING (vendor_id, order_id, option_id)
+  -- Resolve bundle_product_ids
   LEFT JOIN {{ ref('relation__cpg_itm_to_sbn_ids') }} AS rel
-    ON ord.option_id = rel.option_id
+    ON COALESCE(stl.option_id, ord.option_id) = rel.option_id
   LEFT JOIN {{ source('coupang', 'vendor') }} AS vdr
-    ON ord.vendor_id = vdr.vendor_id
-  WHERE ord.sales_date BETWEEN {{ pg_batch_start_date() }} AND {{ pg_batch_end_date() }}
-    AND ord.order_quantity != 0
+    ON COALESCE(stl.vendor_id, ord.vendor_id) = vdr.vendor_id
 ),{#
 
 #} exploded_product_order AS (
@@ -71,11 +90,11 @@ WITH{#
       END) AS product_quantity
     , (CASE
         WHEN (ord.order_status = 0) AND (LEFT(bundle_product, 1) = '9') THEN 6
-        ELSE LEAST(ord.order_status, 3)
+        ELSE ord.order_status
       END) AS order_status
     , ord.order_quantity
     , ord.order_date
-  FROM bundle_product_order AS ord
+  FROM order_detail AS ord
   CROSS JOIN LATERAL unnest(string_to_array(ord.bundle_product_ids, ',')) AS t(bundle_product)
   LEFT JOIN product_renewal_mapping AS renewal
     ON (string_to_array(bundle_product, ':'))[1] = renewal.product_id_new

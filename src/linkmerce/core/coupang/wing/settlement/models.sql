@@ -1,7 +1,7 @@
 -- RocketSettlement: create
 CREATE TABLE IF NOT EXISTS {{ table }} (
-    group_key VARCHAR NOT NULL
-  , vendor_id VARCHAR NOT NULL
+    vendor_id VARCHAR NOT NULL
+  , group_key VARCHAR NOT NULL
   , settlement_ratio INTEGER
   , settlement_amount INTEGER
   , sales_amount INTEGER
@@ -35,8 +35,8 @@ CREATE TABLE IF NOT EXISTS {{ table }} (
 -- RocketSettlement: bulk_insert
 INSERT INTO {{ table }}
 SELECT
-    settlementGroupKey AS group_key
-  , $vendor_id AS vendor_id
+    $vendor_id AS vendor_id
+  , settlementGroupKey AS group_key
   , SUM(settlementRatio) OVER (PARTITION BY settlementGroupKey) AS settlement_ratio -- 지급비율
   , SUM(finalSettlementAmount) OVER (PARTITION BY settlementGroupKey) AS settlement_amount -- 최종지급액 = totalFinalSettlementAmount
   , TRY_CAST(settlementStatusReportDetail.totalSalesAmount AS INTEGER) AS sales_amount -- 판매액(a)
@@ -70,8 +70,8 @@ ON CONFLICT DO NOTHING;
 
 -- RocketSettlementDownload: create
 CREATE TABLE IF NOT EXISTS {{ sales }} (
-    order_id BIGINT NOT NULL
-  , vendor_id VARCHAR NOT NULL
+    vendor_id VARCHAR NOT NULL
+  , order_id BIGINT NOT NULL
   , product_id BIGINT NOT NULL
   , option_id BIGINT NOT NULL
   , sku_id BIGINT
@@ -94,13 +94,13 @@ CREATE TABLE IF NOT EXISTS {{ sales }} (
   -- , commission_amount INTEGER
   , sales_date DATE NOT NULL
   , settlement_date DATE
-  , PRIMARY KEY (sales_date, order_id, option_id, settlement_type)
+  , PRIMARY KEY (sales_date, vendor_id, order_id, option_id, settlement_type)
 );
 
 CREATE TABLE IF NOT EXISTS {{ shipping }} (
-    order_id BIGINT NOT NULL
+    vendor_id VARCHAR NOT NULL
+  , order_id BIGINT NOT NULL
   , invoice_no BIGINT NOT NULL
-  , vendor_id VARCHAR NOT NULL
   , product_id BIGINT NOT NULL
   , option_id BIGINT NOT NULL
   , sku_id BIGINT
@@ -121,14 +121,14 @@ CREATE TABLE IF NOT EXISTS {{ shipping }} (
   , sales_date DATE NOT NULL
   , shipping_date DATE
   , settlement_date DATE
-  , PRIMARY KEY (sales_date, order_id, option_id, settlement_type)
+  , PRIMARY KEY (sales_date, vendor_id, order_id, option_id, settlement_type)
 );
 
 -- RocketSettlementDownload: bulk_insert_sales
 INSERT INTO {{ sales }}
 SELECT
-    CAST("주문ID" AS BIGINT) AS order_id
-  , $vendor_id AS vendor_id
+    $vendor_id AS vendor_id
+  , CAST("주문ID" AS BIGINT) AS order_id
   , CAST("등록상품 ID" AS BIGINT) AS product_id
   , CAST("옵션ID" AS BIGINT) AS option_id
   , TRY_CAST("SKU ID" AS BIGINT) AS sku_id
@@ -157,9 +157,9 @@ ON CONFLICT DO NOTHING;
 -- RocketSettlementDownload: bulk_insert_shipping
 INSERT INTO {{ shipping }}
 SELECT
-    CAST("주문ID" AS BIGINT) AS order_id
+    $vendor_id AS vendor_id
+  , CAST("주문ID" AS BIGINT) AS order_id
   , CAST("배송ID" AS BIGINT) AS invoice_no
-  , $vendor_id AS vendor_id
   , CAST("등록상품 ID" AS BIGINT) AS product_id
   , CAST("옵션ID" AS BIGINT) AS option_id
   , CAST("SKU ID" AS BIGINT) AS sku_id

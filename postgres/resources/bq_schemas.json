@@ -573,8 +573,8 @@
     "CLUSTER BY vendor_id"
   ],
   "coupang_rfm.sales": [
-    {"name": "order_id", "type": "INTEGER", "description": "주문ID", "mode": "REQUIRED"},
     {"name": "vendor_id", "type": "STRING", "description": "업체코드", "mode": "REQUIRED"},
+    {"name": "order_id", "type": "INTEGER", "description": "주문ID", "mode": "REQUIRED"},
     {"name": "product_id", "type": "INTEGER", "description": "등록상품 ID", "mode": "REQUIRED"},
     {"name": "option_id", "type": "INTEGER", "description": "옵션ID", "mode": "REQUIRED"},
     {"name": "sku_id", "type": "INTEGER", "description": "SKU ID"},
@@ -592,9 +592,9 @@
     "CLUSTER BY vendor_id"
   ],
   "coupang_rfm.shipping": [
+    {"name": "vendor_id", "type": "STRING", "description": "업체코드", "mode": "REQUIRED"},
     {"name": "order_id", "type": "INTEGER", "description": "주문ID", "mode": "REQUIRED"},
     {"name": "invoice_no", "type": "INTEGER", "description": "배송ID", "mode": "REQUIRED"},
-    {"name": "vendor_id", "type": "STRING", "description": "업체코드", "mode": "REQUIRED"},
     {"name": "product_id", "type": "INTEGER", "description": "등록상품 ID", "mode": "REQUIRED"},
     {"name": "option_id", "type": "INTEGER", "description": "옵션ID", "mode": "REQUIRED"},
     {"name": "sku_id", "type": "INTEGER", "description": "SKU ID"},
@@ -607,6 +607,22 @@
     {"name": "shipping_date", "type": "DATE", "description": "매출인식일"},
     {"name": "settlement_date", "type": "DATE", "description": "정산종료일"},
     "PARTITION BY sales_date",
+    "CLUSTER BY vendor_id"
+  ],
+  "coupang_rfm.settlement": [
+    {"name": "vendor_id", "type": "STRING", "description": "업체코드", "mode": "REQUIRED"},
+    {"name": "order_id", "type": "INTEGER", "description": "주문ID", "mode": "REQUIRED"},
+    {"name": "product_id", "type": "INTEGER", "description": "등록상품 ID", "mode": "REQUIRED"},
+    {"name": "option_id", "type": "INTEGER", "description": "옵션ID", "mode": "REQUIRED"},
+    {"name": "settlement_type", "type": "INTEGER", "description": "거래유형", "mode": "REQUIRED"},
+    {"name": "order_quantity", "type": "INTEGER", "description": "판매수량"},
+    {"name": "payment_amount", "type": "INTEGER", "description": "결제금액"},
+    {"name": "settlement_amount", "type": "INTEGER", "description": "정산대상액"},
+    {"name": "delivery_fee", "type": "INTEGER", "description": "배송비"},
+    {"name": "payment_dt", "type": "DATETIME", "description": "결제일시", "mode": "REQUIRED"},
+    {"name": "sales_date", "type": "DATE", "description": "매출인식일"},
+    {"name": "has_matched_order", "type": "BOOLEAN", "description": "주문매칭여부"},
+    "PARTITION BY DATE(payment_dt)",
     "CLUSTER BY vendor_id"
   ],
   "dable.campaign": [

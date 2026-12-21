@@ -54,7 +54,7 @@ SCHEDULED_DAGS = {
     "coupang_settlement": last_cron_utc("30 8 * * *"), # 08:30 KST
     "ebay_gmarket_ads": last_cron_utc("40 8 * * *"), # 08:40 KST
     "tiktok_ads": last_cron_utc("10 9 * * *"), # 09:10 KST
-    "coupang_rocket_sales": last_cron_utc("0 9 * * *"), # 09:00 KST
+    "coupang_rocket_sales": last_cron_utc("1 9 * * *"), # 09:01 KST
     "coupang_ads": last_cron_utc("5 9 * * *"), # 09:05 KST
     "ebay_item": last_cron_utc("10 23 * * *"), # 23:10 KST
     "naver_connect_sales": last_cron_utc("10 8 * * *"), # 08:10 KST
@@ -92,6 +92,7 @@ SCHEDULED_DAGS = {
     # ㄴ 평일 10:30 / 14:30 / 23:50
     "cafe24_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
     "coupang_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
+    "coupang_rocket_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
     "smartstore_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
     # ㄴ 영업시간 10분 간격 / 그 외 1시간 간격
     "stock_report": last_cron_utc(["0 11 * * 1-5", "30 17 * * 1-5"]),

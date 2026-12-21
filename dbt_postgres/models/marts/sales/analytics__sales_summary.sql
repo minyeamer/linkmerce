@@ -41,10 +41,23 @@ WITH{#
     , summary.payment_amount
     , summary.last_order_dt
     , summary.order_date
-  FROM {{ ref('coupang__sales_summary') }} AS summary
+  FROM (
+    SELECT
+        vendor_id
+      , SUM(payment_amount) AS payment_amount
+      , MAX(last_order_dt) AS last_order_dt
+      , order_date
+    FROM (
+      (SELECT * FROM {{ ref('coupang__sales_summary') }}
+      WHERE order_date BETWEEN DS_START_DATE AND DS_END_DATE)
+      UNION ALL
+      (SELECT * FROM {{ ref('coupang_rfm__sales_summary') }}
+      WHERE order_date BETWEEN DS_START_DATE AND DS_END_DATE)
+    ) AS t_
+    GROUP BY order_date, vendor_id
+  ) AS summary
   LEFT JOIN {{ source('coupang', 'vendor') }} AS vendor
     ON summary.vendor_id = vendor.vendor_id
-  WHERE summary.order_date BETWEEN DS_START_DATE AND DS_END_DATE
 ),{#
 
 #} ebay_sales_summary AS (

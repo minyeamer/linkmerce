@@ -13,7 +13,7 @@
 
 WITH{#
 
--- order_status IN (0, 1, 3, 6, 7)
+-- order_status IN (0, 3, 6, 7)
 
 #} delivery_group AS (
   SELECT
@@ -21,7 +21,7 @@ WITH{#
     , COALESCE(dlv.min_unit, 1) AS min_unit
     , (CASE
         WHEN MAX(dlv.min_unit) OVER (PARTITION BY dlv.delivery_group) = dlv.min_unit THEN 9999
-        ELSE COALESCE(LEAD(dlv.min_unit) OVER (PARTITION BY dlv.delivery_group ORDER BY dlv.min_unit))
+        ELSE LEAD(dlv.min_unit) OVER (PARTITION BY dlv.delivery_group ORDER BY dlv.min_unit)
       END) AS max_unit
     , (COALESCE(dlv.coolant_cost, 0) + COALESCE(dlv.label_cost, 0)
       + COALESCE(dlv.wrap_cost, 0) + COALESCE(dlv.box_cost, 0)) AS extra_cost
@@ -44,112 +44,82 @@ WITH{#
   {{ core__product_renewal_mapping() }}
 ),{#
 
--- Step 1: prepare sales and delivery data
+-- Step 1: prepare settlement and order data
 
-#} rocket_sales AS (
+#} rocket_settlement AS (
   SELECT
-      order_id
+      MAX(payment_dt::date) AS order_date
     , vendor_id
+    , order_id
     , option_id
-    , MAX(settlement_type) AS order_status
-    , SUM(order_quantity) AS order_quantity
-    , SUM(COALESCE(unit_price, 0) * COALESCE(order_quantity, 0)
-        - COALESCE(coupang_discount, 0)
-        - COALESCE(seller_discount, 0)
-      ) AS sales_amount
-    , SUM(settlement_amount) AS settlement_amount
-    , MAX(sales_date) AS sales_date
-  FROM {{ source('coupang_rfm', 'sales') }}
-  WHERE sales_date
-    BETWEEN DATE '{{ pg_week_start_date("ds_start_date") }}'
-    AND DATE '{{ pg_week_end_date("ds_end_date") }}'
-  GROUP BY order_id, vendor_id, option_id
-),{#
-
-#} rocket_shipping AS (
-  SELECT
-      order_id
-    , vendor_id
-    , option_id
-    , SUM(COALESCE(warehousing_fee, 0)
-        - COALESCE(discount_amount, 0)
-        + COALESCE(extra_fee, 0)
-      ) AS delivery_fee
-    , MAX(sales_date) AS sales_date
-  FROM {{ source('coupang_rfm', 'shipping') }}
-  WHERE sales_date
-    BETWEEN DATE '{{ pg_week_start_date("ds_start_date") }}'
-    AND DATE '{{ pg_week_end_date("ds_end_date") }}'
-  GROUP BY order_id, vendor_id, option_id
-),{#
-
-#} rocket_sales_shipping AS (
-  SELECT
-      order_id
-    , vendor_id
-    , option_id
-    , (CASE
-        WHEN MAX(order_status) IS NULL THEN 7
-        ELSE LEAST(MAX(order_status), 3)
+    , (CASE MAX(settlement_type) FILTER (WHERE settlement_type IN (0, 1))
+        WHEN 1 THEN 3
+        WHEN 0 THEN 0
+        ELSE 7
       END) AS order_status
-    , COALESCE(SUM(order_quantity), 0) AS order_quantity
-    , COALESCE(SUM(sales_amount), 0) AS sales_amount
-    , COALESCE(SUM(settlement_amount), 0) AS settlement_amount
-    , COALESCE(SUM(delivery_fee), 0) AS delivery_fee
-    , sales_date
-  FROM (
-    SELECT
-        COALESCE(sales.order_id, shipping.order_id) AS order_id
-      , COALESCE(sales.vendor_id, shipping.vendor_id) AS vendor_id
-      , COALESCE(sales.option_id, shipping.option_id) AS option_id
-      , sales.order_status
-      , sales.order_quantity
-      , sales.sales_amount
-      , sales.settlement_amount
-      , shipping.delivery_fee
-      , COALESCE(sales.sales_date, shipping.sales_date) AS sales_date
-    FROM rocket_sales AS sales
-    FULL OUTER JOIN rocket_shipping AS shipping
-      ON sales.order_id = shipping.order_id
-        AND sales.vendor_id = shipping.vendor_id
-        AND sales.option_id = shipping.option_id
-  ) AS t_
-  GROUP BY sales_date, order_id, vendor_id, option_id
+    , SUM(order_quantity) AS order_quantity
+    , SUM(payment_amount) AS payment_amount
+    , SUM(settlement_amount) AS settlement_amount
+    , SUM(delivery_fee) AS delivery_fee
+  FROM {{ source('coupang_rfm', 'settlement') }}
+  WHERE payment_dt >= {{ pg_batch_start_date() }}::timestamp without time zone
+    AND payment_dt < ({{ pg_batch_end_date() }} + 1)::timestamp without time zone
+  GROUP BY vendor_id, order_id, option_id
 ),{#
 
-#} bundle_product_order AS (
+#} rocket_order AS (
   SELECT
-      ord.order_id
-    , ord.vendor_id
-    , ord.option_id
+      MAX(payment_dt::date) AS order_date
+    , vendor_id
+    , order_id
+    , option_id
+    , SUM(order_quantity) AS order_quantity
+    , SUM(COALESCE(order_quantity, 0) * COALESCE(unit_price, 0)) AS payment_amount
+  FROM {{ source('coupang_rfm', 'order') }}
+  WHERE payment_dt >= {{ pg_batch_start_date() }}::timestamp without time zone
+    AND payment_dt < ({{ pg_batch_end_date() }} + 1)::timestamp without time zone
+  GROUP BY vendor_id, order_id, option_id
+),{#
+
+#} order_detail AS (
+  SELECT
+      COALESCE(stl.order_date, ord.order_date) AS order_date
+    -- Split partitions
+    , COALESCE(stl.order_id, ord.order_id) AS order_id
+    , COALESCE(stl.option_id, ord.option_id) AS option_id
     -- Sales dimensions
+    , COALESCE(stl.vendor_id, ord.vendor_id) AS vendor_id
     , COALESCE(
           rel.bundle_product_ids
         , vdr.bundle_brand_ids
         , '200000'
       ) AS bundle_product_ids
-    , ord.order_status
+    , (CASE
+        WHEN (stl.order_status = 7) AND (ord.order_date IS NULL) THEN 7
+        ELSE COALESCE(NULLIF(stl.order_status, 7), 0)
+      END) AS order_status
     -- Sales metrics
-    , ord.order_quantity
-    , ord.sales_amount AS payment_amount
-    , ord.settlement_amount AS supply_amount
-    , ord.delivery_fee
-    -- Sales partition key
-    , ord.sales_date AS order_date
-  FROM rocket_sales_shipping AS ord
+    , COALESCE(stl.order_quantity, ord.order_quantity, 0) AS order_quantity
+    , COALESCE(stl.payment_amount, ord.payment_amount, 0) AS payment_amount
+    , COALESCE(stl.settlement_amount, 0) AS supply_amount
+    , COALESCE(stl.delivery_fee, 0) AS delivery_fee
+  FROM rocket_settlement AS stl
+  FULL OUTER JOIN rocket_order AS ord
+    USING (vendor_id, order_id, option_id)
+  -- Resolve bundle_product_ids
   LEFT JOIN {{ ref('relation__cpg_itm_to_sbn_ids') }} AS rel
-    ON ord.option_id = rel.option_id
+    ON COALESCE(stl.option_id, ord.option_id) = rel.option_id
   LEFT JOIN {{ source('coupang', 'vendor') }} AS vdr
-    ON ord.vendor_id = vdr.vendor_id
-  WHERE ord.sales_date BETWEEN {{ pg_batch_start_date() }} AND {{ pg_batch_end_date() }}
-    AND NOT (ord.order_quantity = 0 AND ord.delivery_fee = 0)
+    ON COALESCE(stl.vendor_id, ord.vendor_id) = vdr.vendor_id
 ),{#
 
 -- Step 2: explode bundle products and attach cost data
 
 #} exploded_product_order AS (
   SELECT
-      ord.order_id
+      ord.order_date
+    -- Split partitions
+    , ord.order_id
     , ord.option_id
     -- Sales dimensions
     , ord.vendor_id
@@ -174,8 +144,7 @@ WITH{#
     , ord.delivery_fee
     , itm.delivery_group
     -- Sales partition key
-    , ord.order_date
-  FROM bundle_product_order AS ord
+  FROM order_detail AS ord
   CROSS JOIN LATERAL unnest(string_to_array(ord.bundle_product_ids, ',')) AS t(bundle_product)
   LEFT JOIN product_renewal_mapping AS renewal
     ON (string_to_array(bundle_product, ':'))[1] = renewal.product_id_new
@@ -196,7 +165,9 @@ WITH{#
 
 #} product_order_with_delivery_extra AS (
   SELECT
-      ord.order_id
+      ord.order_date
+    -- Split partitions
+    , ord.order_id
     , ord.option_id
     -- Sales dimensions
     , ord.vendor_id
@@ -208,12 +179,10 @@ WITH{#
     , ord.payment_amount
     , ord.supply_amount
     , ord.org_price * ord.product_quantity * ord.order_quantity AS supply_cost
-    , (COALESCE(MAX(dlv.extra_cost) OVER (PARTITION BY order_id, option_id), 0)
+    , (COALESCE(MAX(dlv.extra_cost) OVER (PARTITION BY vendor_id, order_id, option_id), 0)
       + ord.delivery_fee) AS delivery_fee
-    -- Sales partition key
-    , ord.order_date
     -- Allocation metrics
-    , COUNT(*) OVER (PARTITION BY ord.order_id, ord.option_id) AS bundle_product_count
+    , COUNT(*) OVER (PARTITION BY ord.vendor_id, ord.order_id, ord.option_id) AS bundle_product_count
     , (CASE
         WHEN ord.order_status = 6 THEN 0
         ELSE ord.org_price * ord.product_quantity * ord.order_quantity
@@ -232,7 +201,9 @@ WITH{#
 #} product_order_with_split_amount AS (
   -- Step 4-3: adjust rounding remainders to preserve the original totals
   SELECT
-      order_id
+      order_date
+    -- Split partitions
+    , order_id
     , option_id
     -- Sales dimensions
     , vendor_id
@@ -243,22 +214,20 @@ WITH{#
     , order_quantity
     , (CASE
         WHEN order_option_offset = 1
-          THEN payment_amount - SUM(payment_amount_split) OVER (PARTITION BY order_id, option_id)
+          THEN payment_amount - SUM(payment_amount_split) OVER (PARTITION BY vendor_id, order_id, option_id)
         ELSE 0
       END) + payment_amount_split AS payment_amount
     , (CASE
         WHEN order_option_offset = 1
-          THEN supply_amount - SUM(supply_amount_split) OVER (PARTITION BY order_id, option_id)
+          THEN supply_amount - SUM(supply_amount_split) OVER (PARTITION BY vendor_id, order_id, option_id)
         ELSE 0
       END) + supply_amount_split AS supply_amount
     , supply_cost
     , (CASE
         WHEN order_option_offset = 1
-          THEN delivery_fee - SUM(delivery_fee_split) OVER (PARTITION BY order_id, option_id)
+          THEN delivery_fee - SUM(delivery_fee_split) OVER (PARTITION BY vendor_id, order_id, option_id)
         ELSE 0
       END) + delivery_fee_split AS delivery_fee
-    -- Sales partition key
-    , order_date
     -- Allocation metrics
     , bundle_product_count
     , cost_amount
@@ -273,8 +242,8 @@ WITH{#
       SELECT
           *
         -- Step 4-1: calculate cost weights within each order option
-        , cost_amount / NULLIF(SUM(cost_amount) OVER (PARTITION BY order_id, option_id), 0) AS cost_weight
-        , ROW_NUMBER() OVER (PARTITION BY order_id, option_id ORDER BY product_id) AS order_option_offset
+        , cost_amount / NULLIF(SUM(cost_amount) OVER (PARTITION BY vendor_id, order_id, option_id), 0) AS cost_weight
+        , ROW_NUMBER() OVER (PARTITION BY vendor_id, order_id, option_id ORDER BY product_id) AS order_option_offset
       FROM product_order_with_delivery_extra
       WHERE bundle_product_count > 1
     ) AS t0_

@@ -218,7 +218,8 @@ dbt_postgres/models/intermediate/sales/
 │   └── relation__cpg_itm_to_sbn_ids
 ├── coupang_rfm/
 │   ├── coupang_rfm__order_count
-│   └── coupang_rfm__sales_daily
+│   ├── coupang_rfm__sales_daily
+│   └── coupang_rfm__settlement
 ├── sabangnet/
 │   ├── sabangnet__order_count
 │   └── sabangnet__sales_daily
@@ -243,6 +244,11 @@ dbt_postgres/models/intermediate/sales/
 `coupang_rfm/` 경로의 모델들은 쿠팡 로켓정산의 주간 집계 특성을 고려해,
 실행할 날짜 범위를 매주 월요일부터 일요일 단위로 확장한 후,
 요약된 결과를 요청 범위로 다시 제한한다.
+
+그중에서 `coupang_rfm__settlement` 모델은 매출 기준일 기준의 정산 리포트와
+결제일 기준의 주문 내역을 결합하여 결제일시를 포함하는 정산 리포트 데이터를 제공한다.
+해당 모델은 매출 기준일과 결제일에 대한 시작일과 종료일을 파라미터로 받는 테이블 함수 형식으로 구성되었다.
+`coupang_rocket_order` Dag에서 사용하기 위한 검증용 열이 포함된다.
 
 #### intermediate/stock
 
@@ -274,6 +280,7 @@ dbt_postgres/models/intermediate/stock/
 dbt_postgres/models/intermediate/summary/
 ├── cafe24__sales_summary
 ├── coupang__sales_summary
+├── coupang_rfm__sales_summary
 ├── ebay__sales_summary
 └── smartstore__sales_summary
 ```
@@ -554,7 +561,8 @@ airflow/dags/
 │   ├── order.py (coupang_order)
 │   ├── order_claim.py (coupang_order)
 │   ├── rocket_inventory.py (coupang_rocket_inventory)
-│   ├── rocket_sales.py (coupang_rocket_sales)
+│   ├── rocket_order.py (coupang_rocket_order)
+│   ├── rocket_sales.py (coupang_rocket_order)
 │   └── settlement.py (coupang_order)
 ├── ecount/
 │   ├── inventory.py (ecount_inventory)

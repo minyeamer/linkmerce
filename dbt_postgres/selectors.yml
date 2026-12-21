@@ -81,14 +81,21 @@ selectors:
           value: intermediate.stock.core__stock_qty_batch
         - method: fqn
           value: intermediate.stock.core__stock_time_batch
-  - name: coupang_rocket_sales
-    description: "'coupang_rocket_sales' Dag 실행 후 쿠팡 로켓정산 내역 변동을 매출에 반영"
+  - name: coupang_rocket_order
+    description: "'coupang_rocket_order', 'coupang_rocket_sales' Dag 실행 후 쿠팡 로켓 주문/정산 내역 변동을 매출에 반영"
     definition:
       union:
-        - method: path
-          value: models/intermediate/sales/coupang_rfm
+        - method: fqn
+          value: intermediate.sales.coupang_rfm.coupang_rfm__order_count
+        - method: fqn
+          value: intermediate.sales.coupang_rfm.coupang_rfm__sales_daily
         - method: fqn
           value: intermediate.sales.core__sales_daily
+  - name: coupang_rocket_order_summary
+    description: "'coupang_rocket_order' Dag 실행 후 10분 단위로 쿠팡 로켓 주문 내역 변동을 매출 요약에 반영"
+    definition:
+      method: fqn
+      value: intermediate.summary.coupang_rfm__sales_summary
 
   # Airflow Dags - dable
   - name: dable_ads

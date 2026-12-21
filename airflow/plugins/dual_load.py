@@ -20,6 +20,14 @@ if TYPE_CHECKING:
     PgTable = TypeVar("PgTable", str)
 
 
+def execute_table(query: str, pg_kwargs: dict = dict(), bq_kwargs: dict = dict()) -> dict:
+    """BigQuery/PostgreSQL 연결을 통해 SQL 쿼리를 실행한다."""
+    return {
+        "pg_success": execute_pg_table(query, **pg_kwargs),
+        "bq_success": execute_bq_table(query, **bq_kwargs),
+    }
+
+
 def load_table_from_duckdb(
         connection: DuckDBConnection,
         source_table: DuckDBTable,
@@ -126,6 +134,16 @@ def _read_google_service_account(conn_id: str) -> dict:
 
     airflow_connection: Connection = Connection.get(conn_id)
     return airflow_connection.extra_dejson["keyfile_dict"]
+
+
+@bigquery_client
+def execute_bq_table(query: str, wait: bool = False, **kwargs):
+    """`BigQueryClient`를 통해 SQL 쿼리를 실행하고 QueryJob을 반환한다."""
+    client: BigQueryClient = kwargs.pop("client")
+    job = client.execute(query, **kwargs)
+    if wait:
+        job.result()
+    return job
 
 
 @bigquery_client
@@ -238,6 +256,20 @@ def _read_postgres_dsn(conn_id: str) -> str:
         port = airflow_connection.port,
         dbname = airflow_connection.schema,
     )
+
+
+@postgres_client
+def execute_pg_table(
+        query: str,
+        params: Sequence | None = None,
+        cursor = None,
+        commit: bool = False,
+        close: bool = False,
+        **kwargs
+    ):
+    """`PostgresClient`를 통해 SQL 쿼리를 실행한다. 커서를 생략하면 자동으로 생성하고 커서를 반환한다."""
+    client: PostgresClient = kwargs.pop("client")
+    return client.execute(query, params, cursor=cursor, commit=commit, close=close)
 
 
 @postgres_client

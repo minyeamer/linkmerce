@@ -27,11 +27,14 @@ WITH{#
   GROUP BY vendor_id, shipment_box_id, option_id
 ),{#
 
-#} coupang_order AS (
+#} sales_summary AS (
   SELECT
       ord.vendor_id
-    , (COALESCE(ord.order_quantity, 0) - COALESCE(clm.quantity, 0)) * COALESCE(ord.unit_price, 0) AS payment_amount
-    , ord.order_dt
+    , SUM(
+        (COALESCE(ord.order_quantity, 0) - COALESCE(clm.quantity, 0))
+        * COALESCE(ord.unit_price, 0)
+      ) AS payment_amount
+    , MAX(ord.order_dt) AS last_order_dt
     , ord.order_dt::date AS order_date
   FROM {{ source('coupang', 'order_detail') }} AS ord
   LEFT JOIN coupang_claim AS clm
@@ -40,27 +43,7 @@ WITH{#
       AND ord.option_id = clm.option_id
   WHERE ord.order_dt >= {{ pg_batch_start_date() }}::timestamp without time zone
     AND ord.order_dt < ({{ pg_batch_end_date() }} + 1)::timestamp without time zone
-),{#
-
-#} coupang_rocket_order AS (
-  SELECT
-      vendor_id
-    , COALESCE(order_quantity, 0) * COALESCE(unit_price, 0) AS payment_amount
-    , payment_dt AS order_dt
-    , payment_dt::date AS order_date
-  FROM {{ source('coupang_rfm', 'order') }}
-  WHERE payment_dt >= {{ pg_batch_start_date() }}::timestamp without time zone
-    AND payment_dt < ({{ pg_batch_end_date() }} + 1)::timestamp without time zone
+  GROUP BY ord.order_dt::date, ord.vendor_id
 ){#
 
-#} SELECT
-    vendor_id
-  , SUM(payment_amount) AS payment_amount
-  , MAX(order_dt) AS last_order_dt
-  , order_date
-FROM (
-  (SELECT * FROM coupang_order)
-  UNION ALL
-  (SELECT * FROM coupang_rocket_order)
-)
-GROUP BY order_date, vendor_id
+#} SELECT * FROM sales_summary

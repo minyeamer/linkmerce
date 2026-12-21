@@ -160,6 +160,9 @@ models:
   - name: "coupang_rfm__sales_daily"
     description: "쿠팡 로켓정산 내역에서 SKU별 판매수량, 결제금액, 비용을 집계하기 위해 품번코드 단위로 정리한 일별 파티션 모델"
 
+  - name: "coupang_rfm__settlement"
+    description: "쿠팡 로켓정산 판매 및 배송 내역을 결합하고 주문 결제일시를 연결하는 테이블 함수"
+
   # intermediate > sales > sabangnet
 
   - name: "sabangnet__order_count"

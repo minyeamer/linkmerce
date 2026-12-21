@@ -719,8 +719,8 @@ CREATE TABLE IF NOT EXISTS coupang_rfm.order (
 
 -- [쿠팡 로켓그로스 정산현황 - 판매 수수료 리포트]
 CREATE TABLE IF NOT EXISTS coupang_rfm.sales (
-    order_id BIGINT NOT NULL -- 주문ID
-  , vendor_id TEXT NOT NULL -- 업체코드
+    vendor_id TEXT NOT NULL -- 업체코드
+  , order_id BIGINT NOT NULL -- 주문ID
   , product_id BIGINT NOT NULL -- 등록상품 ID
   , option_id BIGINT NOT NULL -- 옵션ID
   , sku_id BIGINT -- SKU ID
@@ -734,15 +734,14 @@ CREATE TABLE IF NOT EXISTS coupang_rfm.sales (
   , settlement_amount INTEGER -- 정산대상액
   , sales_date DATE NOT NULL -- 매출인식일
   , settlement_date DATE -- 정산종료일
-  , PRIMARY KEY (sales_date, order_id, option_id, settlement_type)
+  , PRIMARY KEY (sales_date, vendor_id, order_id, option_id, settlement_type)
 ) PARTITION BY RANGE (sales_date);
-CREATE INDEX IF NOT EXISTS cpr_sales__vendor_idx ON coupang_rfm.sales (vendor_id);
 
 -- [쿠팡 로켓그로스 정산현황 - 입출고비/배송비 리포트]
 CREATE TABLE IF NOT EXISTS coupang_rfm.shipping (
-    order_id BIGINT NOT NULL -- 주문ID
+    vendor_id TEXT NOT NULL -- 업체코드
+  , order_id BIGINT NOT NULL -- 주문ID
   , invoice_no BIGINT NOT NULL -- 배송ID
-  , vendor_id TEXT NOT NULL -- 업체코드
   , product_id BIGINT NOT NULL -- 등록상품 ID
   , option_id BIGINT NOT NULL -- 옵션ID
   , sku_id BIGINT -- SKU ID
@@ -754,9 +753,25 @@ CREATE TABLE IF NOT EXISTS coupang_rfm.shipping (
   , sales_date DATE NOT NULL -- 주문일
   , shipping_date DATE -- 매출인식일
   , settlement_date DATE -- 정산종료일
-  , PRIMARY KEY (sales_date, order_id, option_id, settlement_type)
+  , PRIMARY KEY (sales_date, vendor_id, order_id, option_id, settlement_type)
 ) PARTITION BY RANGE (sales_date);
-CREATE INDEX IF NOT EXISTS cpr_shipping__vendor_idx ON coupang_rfm.shipping (vendor_id);
+
+-- [쿠팡 로켓그로스 정산형황 - 결제일 기준 통합 리포트]
+CREATE TABLE IF NOT EXISTS coupang_rfm.settlement (
+    vendor_id TEXT NOT NULL -- 업체코드
+  , order_id BIGINT NOT NULL -- 주문ID
+  , product_id BIGINT NOT NULL -- 등록상품 ID
+  , option_id BIGINT NOT NULL -- 옵션ID
+  , settlement_type SMALLINT NOT NULL -- 거래유형
+  , order_quantity INTEGER -- 판매수량
+  , payment_amount INTEGER -- 결제금액
+  , settlement_amount INTEGER -- 정산대상액
+  , delivery_fee INTEGER -- 배송비
+  , payment_dt TIMESTAMP NOT NULL -- 결제일시
+  , sales_date DATE -- 매출인식일
+  , has_matched_order BOOLEAN -- 주문매칭여부
+  , PRIMARY KEY (payment_dt, vendor_id, order_id, option_id, settlement_type)
+) PARTITION BY RANGE (payment_dt);
 
 -- ============================================================
 -- dable (데이블)
@@ -2096,8 +2111,9 @@ SELECT public.bootstrap_daily_partitions('coupang.exchange_request',		  'registe
 SELECT public.bootstrap_daily_partitions('coupang_ads.report_nca',		    'ymd',				        '2025-01-07',				    '1 day',  35);
 SELECT public.bootstrap_daily_partitions('coupang_rfm.inventory',		      'updated_at',			    '2026-05-27 00:00:00',	'1 day',  35);
 SELECT public.bootstrap_daily_partitions('coupang_rfm.order',			        'payment_dt',			    '2023-07-15 00:00:00',	'1 day',  35);
-SELECT public.bootstrap_daily_partitions('coupang_rfm.sales',			        'sales_date',			    '2023-08-07',				    '1 day',  35);
+SELECT public.bootstrap_daily_partitions('coupang_rfm.sales',			        'sales_date',			    '2023-08-04',				    '1 day',  35);
 SELECT public.bootstrap_daily_partitions('coupang_rfm.shipping',		      'sales_date',			    '2023-08-04',				    '1 day',  35);
+SELECT public.bootstrap_daily_partitions('coupang_rfm.settlement',        'payment_dt',			    '2023-08-04 00:00:00',  '1 day',  35);
 SELECT public.bootstrap_daily_partitions('dable.report',			            'ymd',      			    '2026-06-11',         	'1 day',  35);
 SELECT public.bootstrap_daily_partitions('ebay.order',			              'payment_dt',         '2025-10-26',	          '1 day',  35);
 SELECT public.bootstrap_daily_partitions('ebay_ads.report_ai',			      'ymd',			          '2026-04-01',	          '1 day',  35);
