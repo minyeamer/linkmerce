@@ -2044,3 +2044,76 @@ class TestTiktokAds:
             wait_seconds = _configs.get("wait_seconds", 60),
             wait_interval = _configs.get("wait_interval", 1),
         )
+
+
+###################################################################
+########################## Toss Shopping ##########################
+###################################################################
+
+@pytest.mark.toss_shopping
+class TestTossShopping:
+    """토스쇼핑 API 데이터 추출 테스트.
+    - toss.api.product.Product
+    - toss.api.product.Item
+    - toss.api.order.Order
+    - toss.api.settlement.Settlement
+    """
+
+    def credentials(self, reader: YamlReader) -> dict:
+        return reader("toss.shopping_api.0")
+
+    def test_product(self, credentials: YamlReader, dump_extract: Callable):
+        """토스쇼핑 API로 상품 목록 조회 결과를 수집하는 테스트."""
+        from linkmerce.core.toss.api.product.extract import Product
+        Product(
+            configs = self.credentials(credentials),
+            parser = dump_extract(Product, format="json"),
+        ).extract()
+
+    def test_product_detail(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """토스쇼핑 API로 상품 상세 정보 조회 결과를 수집하는 테스트."""
+        from linkmerce.core.toss.api.product.extract import ProductDetail
+        _configs = configs("toss.api.product_detail")
+        ProductDetail(
+            configs = self.credentials(credentials),
+            parser = dump_extract(ProductDetail, format="json", map_index=_configs["product_id"]),
+        ).extract(
+            product_id = [_configs["product_id"]],
+        )
+
+    def test_item(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """토스쇼핑 API로 상품 옵션 목록 조회 결과를 수집하는 테스트."""
+        from linkmerce.core.toss.api.product.extract import Item
+        _configs = configs("toss.api.item")
+        Item(
+            configs = self.credentials(credentials),
+            parser = dump_extract(Item, format="json", map_index=_configs["product_id"]),
+        ).extract(
+            product_ids = [_configs["product_id"]],
+        )
+
+    def test_order(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
+        """토스쇼핑 API로 주문 내역 조회 결과를 수집하는 테스트."""
+        from linkmerce.core.toss.api.order.extract import Order
+        _configs = options("toss.api.order")
+        Order(
+            configs = self.credentials(credentials),
+            parser = dump_extract(Order, format="json"),
+        ).extract(
+            start_date = _configs.get("start_date", yesterday),
+            end_date = _configs.get("end_date", yesterday),
+            status = _configs.get("status", None),
+        )
+
+    def test_settlement(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
+        """토스쇼핑 API로 정산 내역 조회 결과를 수집하는 테스트."""
+        from linkmerce.core.toss.api.settlement.extract import Settlement
+        _configs = options("toss.api.settlement")
+        Settlement(
+            configs = self.credentials(credentials),
+            parser = dump_extract(Settlement, format="json"),
+        ).extract(
+            start_date = _configs.get("start_date", yesterday),
+            end_date = _configs.get("end_date", yesterday),
+            date_type = _configs.get("date_type", "PAYOUT_DATE"),
+        )

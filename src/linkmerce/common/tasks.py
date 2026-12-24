@@ -398,8 +398,8 @@ class RequestEach(ForEach, Request):
     def expand(self, **map_kwargs: _VT) -> RequestEach:
         """매개변수 목록들의 카테시안 곱을 전개하여 하나의 매개변수 목록을 설정한다."""
         mapping, partial = self._split_map_kwargs(map_kwargs)
-        context = self._expand_context(mapping) if mapping else self.context
-        return self.setattr("context", (context or dict()), "kwargs", dict(self.kwargs, **partial))
+        context = self._expand_context(mapping) if mapping else (self.context or dict())
+        return self.setattr("context", context, "kwargs", dict(self.kwargs, **partial))
 
     def concat(self, how: Literal["always", "never", "auto"] = "auto") -> RequestEach:
         """결과 리스트의 병합 방식을 설정한다."""

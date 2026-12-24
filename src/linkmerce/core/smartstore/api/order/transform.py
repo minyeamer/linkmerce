@@ -14,12 +14,17 @@ class Order(DuckDBTransformer):
     - **Tables** ( *table_key: table_name (description)* ):
         1. `order: smartstore_order` (주문 정보)
         2. `product_order: smartstore_product_order` (상품 주문 정보)
-        3. `delivery: smartstore_delivery` (주문 배송 정보)
-        4. `option: smartstore_option` (주문 옵션 정보)
+        3. `delivery: smartstore_order_delivery` (주문 배송 정보)
+        4. `option: smartstore_order_option` (주문 옵션 정보)
     """
 
     extractor = "Order"
-    tables = {table: f"smartstore_{table}" for table in ["order", "product_order", "delivery", "option"]}
+    tables = {
+        "order": "smartstore_order",
+        "product_order": "smartstore_product_order",
+        "delivery": "smartstore_order_delivery",
+        "option": "smartstore_order_option",
+    }
     parser = "json"
     parser_config = dict(
         dtype = dict,
@@ -45,7 +50,7 @@ class Order(DuckDBTransformer):
     )
 
 
-class OrderTime(Order):
+class OrderTime(DuckDBTransformer):
     """스마트스토어 상품 주문 내역 조회 결과를 변환 및 적재하는 클래스.
 
     **NOTE** 변경 상품 주문 내역을 다루는 `OrderStatus` 클래스와 동일한 구성의 테이블을 가진다.
@@ -94,7 +99,7 @@ class OrderStatus(DuckDBTransformer):
         `JsonTransformer: dict -> list[dict]`
 
     - **Table** ( *table_key: table_name* ):
-        `table: smartstore_order_time`
+        `table: smartstore_order_status`
 
     Parameters
     ----------
@@ -105,7 +110,7 @@ class OrderStatus(DuckDBTransformer):
     """
 
     extractor = "OrderStatus"
-    tables = {"table": "smartstore_order_time"}
+    tables = {"table": "smartstore_order_status"}
     parser = "json"
     parser_config = dict(
         dtype = dict,

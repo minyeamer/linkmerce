@@ -313,7 +313,7 @@ class AsyncReport(_AdReport):
         -------
         dict[str, str] | list[dict[str, str]]
             `{파일명: CSV 텍스트}` 구조의 주문 내역 다운로드 결과 목록. 광고 계정에 따라 반환 타입이 다르다.
-                - `advertiser_id`가 문자열일 때 -> `dict[str, str]`
+                - `advertiser_id`가 단일 값일 때 -> `dict[str, str]`
                 - `advertiser_id`가 배열일 때 -> `list[dict[str, str]]`
                 - 파일명은 다운로드 정보의 `file_name` 값을 참조한다.
         """

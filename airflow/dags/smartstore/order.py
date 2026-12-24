@@ -119,7 +119,7 @@ with DAG(
         sources = {
             "order": "smartstore_order",
             "product_order": "smartstore_product_order",
-            "option": "smartstore_option",
+            "option": "smartstore_order_option",
         }
 
         with DuckDBConnection(tzinfo="Asia/Seoul") as conn:

@@ -1202,6 +1202,7 @@ def return_withdraw(
                 "request_delay": request_delay
             },
             "RequestEachCursor": {
+                "request_delay": request_delay,
                 "tqdm_options": {"disable": (not progress)}
             },
         },
@@ -1289,6 +1290,7 @@ def exchange_request(
                 "request_delay": request_delay
             },
             "RequestEachCursor": {
+                "request_delay": request_delay,
                 "tqdm_options": {"disable": (not progress)}
             },
         },

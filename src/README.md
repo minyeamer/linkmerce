@@ -21,7 +21,7 @@ DuckDB 기반 변환을 거쳐 BigQuery, PostgreSQL, Google Sheets 같은 외부
 ## 한눈에 보기
 
 - **패키지명**: `linkmerce`
-- **버전**: `1.1.2`
+- **버전**: `1.1.3`
 - **Python**: `>=3.12`
 - **핵심 의존성**: `aiohttp`, `requests`, `duckdb`, `bs4`, `openpyxl`, `ruamel-yaml`, `tqdm`
 
@@ -54,7 +54,8 @@ src/linkmerce/
 │   ├── sabangnet/
 │   ├── searchad/
 │   ├── smartstore/
-│   ├── tiktok.py
+│   ├── tiktok/
+│   ├── toss/
 │   ├── common.py
 │   └── config.py
 ├── common/
@@ -78,6 +79,7 @@ src/linkmerce/
 │   ├── searchad/
 │   ├── smartstore/
 │   └── tiktok/
+│   └── toss/
 ├── extensions/
 │   ├── bigquery.py
 │   ├── postgres.py
@@ -274,9 +276,10 @@ core/{platform}/{hostname}/{category}/
 | `searchad` | `api` | `contract`, `keyword`, `report` | 네이버 검색광고 API | 광고 보고서, 광고 계약, 검색량 |
 | `searchad` | `center` | `exposure`, `report` | 네이버 광고주센터 (검색광고) | 광고 보고서, 광고 순위 |
 | `searchad` | `gfa` | `report` | 네이버 성과형 디스플레이 광고 | 광고 보고서 |
-| `smartstore` | `api` | `bizdata`, `order`, `product`, `settlement` | 네이버 커머스 API | 카테고리, 주문, 상품, 통계 |
+| `smartstore` | `api` | `order`, `settlement`, `product`, `bizdata` | 네이버 커머스 API | 주문, 정산, 상품, 통계 |
 | `smartstore` | `hcenter` | `catalog`, `pageview`, `sales` | 네이버 쇼핑파트너센터 | 매출, 방문 통계, 카탈로그/상품 |
 | `tiktok` | `api` | `ads` | 틱톡 API | 광고 |
+| `toss` | `api` | `order`, `settlement`, `product` | 카페24 API | 주문, 정산, 상품 |
 
 `core/` 경로의 플랫폼과 호스트명 조합은 `api/`의 하위 경로와 대응된다.
 

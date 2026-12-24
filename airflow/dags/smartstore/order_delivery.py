@@ -101,7 +101,7 @@ with DAG(
         from linkmerce.common.load import DuckDBConnection
         from linkmerce.api.smartstore.api import order
         from dual_load import load_table_from_duckdb
-        source = "smartstore_delivery"
+        source = "smartstore_order_delivery"
 
         with DuckDBConnection(tzinfo="Asia/Seoul") as conn:
             order(

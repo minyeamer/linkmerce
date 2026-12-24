@@ -355,7 +355,7 @@ def async_report(
 
     Returns
     -------
-    DuckDBResult | list[dict[str, str]] | None
+    DuckDBResult | dict[str, str] | list[dict[str, str]] | None
         `return_type`에 따라 다음 형식 중 하나로 결과를 반환한다.
             - `"csv"`: 테이블 조회 결과를 CSV 형식의 `list[tuple]`로 반환한다.
             - `"json"`: 테이블 조회 결과를 JSON 형식의 `list[dict]`로 반환한다. (기본값)

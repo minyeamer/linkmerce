@@ -555,34 +555,34 @@ class TestMetaAds:
     """
 
     def account_id(self, reader: YamlReader) -> str:
-        return reader("meta.api.campaigns")["account_ids"][0]
+        return reader("meta.marketing_api.0")["account_ids"][0]
 
-    def test_campaigns(self, transformer_harness: Harness, configs: YamlReader):
+    def test_campaigns(self, transformer_harness: Harness, credentials: YamlReader):
         """메타 광고 캠페인 보고서를 변환하는 테스트."""
         from linkmerce.core.meta.api.ads.transform import Campaigns
         transformer_harness(Campaigns).transform(
-            account_id = self.account_id(configs),
+            account_id = self.account_id(credentials),
         )
 
-    def test_adsets(self, transformer_harness: Harness, configs: YamlReader):
+    def test_adsets(self, transformer_harness: Harness, credentials: YamlReader):
         """메타 광고세트 보고서를 변환하는 테스트."""
         from linkmerce.core.meta.api.ads.transform import Adsets
         transformer_harness(Adsets).transform(
-            account_id = self.account_id(configs),
+            account_id = self.account_id(credentials),
         )
 
-    def test_ads(self, transformer_harness: Harness, configs: YamlReader):
+    def test_ads(self, transformer_harness: Harness, credentials: YamlReader):
         """메타 광고 보고서를 변환하는 테스트."""
         from linkmerce.core.meta.api.ads.transform import Ads
         transformer_harness(Ads).transform(
-            account_id = self.account_id(configs),
+            account_id = self.account_id(credentials),
         )
 
-    def test_insights(self, transformer_harness: Harness, configs: YamlReader):
+    def test_insights(self, transformer_harness: Harness, credentials: YamlReader):
         """메타 광고 성과 보고서를 변환하는 테스트."""
         from linkmerce.core.meta.api.ads.transform import Insights
         transformer_harness(Insights).transform(
-            account_id = self.account_id(configs),
+            account_id = self.account_id(credentials),
         )
 
 
@@ -891,7 +891,7 @@ class TestSearchAdApi:
     - searchad.api.report.AdvancedReport
     """
 
-    def customer_id(self, reader: YamlReader):
+    def customer_id(self, reader: YamlReader) -> int | str:
         return reader("searchad.api.0")["customer_id"]
 
     def test_time_contract(self, transformer_harness: Harness):
@@ -989,7 +989,7 @@ class TestSearchAdCenter:
     - searchad.center.report.DailyReport
     """
 
-    def customer_id(self, reader: YamlReader):
+    def customer_id(self, reader: YamlReader) -> int | str:
         return reader("searchad.center.0")["customer_id"]
 
     def test_exposure_diagnosis(self, transformer_harness: Harness, configs: YamlReader):
@@ -1034,7 +1034,7 @@ class TestSearchAdGfa:
     - searchad.gfa.report.CreativeReport
     """
 
-    def account_no(self, reader: YamlReader):
+    def account_no(self, reader: YamlReader) -> int | str:
         return reader("searchad.gfa.0")["account_no"]
 
     def test_campaign(self, transformer_harness: Harness, options: YamlReader):
@@ -1113,15 +1113,9 @@ class TestSmartstoreApi:
     - smartstore.api.settlement.Settlement
     """
 
-    def channel_seq(self, reader: YamlReader):
+    def channel_seq(self, reader: YamlReader) -> int | str:
         return reader("smartstore.api.0")["channel_seq"]
 
-    def test_category(self, transformer_harness: Harness):
-        """스마트스토어 전체 카테고리 조회 결과를 변환하는 테스트."""
-        from linkmerce.core.smartstore.api.product.transform import Category
-        transformer_harness(Category).transform()
-
-    @pytest.mark.smartstore_api
     def test_product(self, transformer_harness: Harness, credentials: YamlReader):
         """스마트스토어 상품 목록 조회 결과를 변환하는 테스트."""
         from linkmerce.core.smartstore.api.product.transform import Product
@@ -1129,7 +1123,6 @@ class TestSmartstoreApi:
             channel_seq = self.channel_seq(credentials),
         )
 
-    @pytest.mark.smartstore_api
     def test_option(self, transformer_harness: Harness, configs: YamlReader, credentials: YamlReader):
         """스마트스토어 채널 상품 조회 결과를 변환하는 테스트."""
         from linkmerce.core.smartstore.api.product.transform import Option
@@ -1140,13 +1133,16 @@ class TestSmartstoreApi:
             map_index = _configs["product_id"],
         )
 
-    @pytest.mark.smartstore_api
+    def test_category(self, transformer_harness: Harness):
+        """스마트스토어 전체 카테고리 조회 결과를 변환하는 테스트."""
+        from linkmerce.core.smartstore.api.product.transform import Category
+        transformer_harness(Category).transform()
+
     def test_order(self, transformer_harness: Harness):
         """스마트스토어 상품 주문 내역 조회 결과를 변환하는 테스트."""
         from linkmerce.core.smartstore.api.order.transform import Order
         transformer_harness(Order).transform()
 
-    @pytest.mark.smartstore_api
     def test_order_time(self, transformer_harness: Harness, credentials: YamlReader):
         """스마트스토어 상품 주문 내역 조회 결과를 변환하는 테스트."""
         from linkmerce.core.smartstore.api.order.transform import OrderTime
@@ -1154,7 +1150,6 @@ class TestSmartstoreApi:
             channel_seq = self.channel_seq(credentials),
         )
 
-    @pytest.mark.smartstore_api
     def test_order_status(self, transformer_harness: Harness, credentials: YamlReader):
         """스마트스토어 변경 상품 주문 내역 조회 결과를 변환하는 테스트."""
         from linkmerce.core.smartstore.api.order.transform import OrderStatus
@@ -1180,7 +1175,7 @@ class TestSmartstoreBizdataApi:
     - smartstore.api.bizdata.MarketingChannel
     """
 
-    def channel_seq(self, reader: YamlReader):
+    def channel_seq(self, reader: YamlReader) -> int | str:
         return reader("smartstore.bizdata.0")["channel_seq"]
 
     def test_marketing_channel(self, transformer_harness: Harness, credentials: YamlReader, yesterday: dt.date):
@@ -1326,8 +1321,8 @@ class TestShoppingPartnerCenter:
 class TestTikTokAds:
     """틱톡 광고 데이터 변환 테스트."""
 
-    def advertiser_id(self, reader: YamlReader) -> str:
-        return reader("tiktok.api.campaign")["advertiser_id"]
+    def advertiser_id(self, reader: YamlReader) -> int | str:
+        return reader("tiktok.business_api.0")["advertiser_id"]
 
     def test_campaign(self, transformer_harness: Harness):
         """틱톡 캠페인 목록을 변환하는 테스트."""
@@ -1344,16 +1339,69 @@ class TestTikTokAds:
         from linkmerce.core.tiktok.api.ads.management.transform import Ad
         transformer_harness(Ad).transform()
 
-    def test_sync_report(self, transformer_harness: Harness, configs: YamlReader):
+    def test_sync_report(self, transformer_harness: Harness, credentials: YamlReader):
         """틱톡 실시간 광고 성과를 변환하는 테스트."""
         from linkmerce.core.tiktok.api.ads.report.transform import SyncReport
         transformer_harness(SyncReport).transform(
-            advertiser_id = self.advertiser_id(configs),
+            advertiser_id = self.advertiser_id(credentials),
         )
 
-    def test_async_report(self, transformer_harness: Harness, configs: YamlReader):
+    def test_async_report(self, transformer_harness: Harness, credentials: YamlReader):
         """틱톡 대용량 광고 보고서를 변환하는 테스트."""
         from linkmerce.core.tiktok.api.ads.report.transform import AsyncReport
         transformer_harness(AsyncReport).transform(
-            advertiser_id = self.advertiser_id(configs),
+            advertiser_id = self.advertiser_id(credentials),
         )
+
+
+###################################################################
+########################## Toss Shopping ##########################
+###################################################################
+
+@pytest.mark.toss_shopping
+class TestTossShopping:
+    """토스쇼핑 API 데이터 변환 테스트.
+    - toss.api.product.Product
+    - toss.api.product.Item
+    - toss.api.order.Order
+    - toss.api.settlement.Settlement
+    """
+
+    def merchant_id(self, reader: YamlReader) -> int | str:
+        return reader("toss.shopping_api.0")["merchant_id"]
+
+    def test_product(self, transformer_harness: Harness, credentials: YamlReader):
+        """토스쇼핑 상품 목록 조회 결과를 변환하는 테스트."""
+        from linkmerce.core.toss.api.product.transform import Product
+        transformer_harness(Product).transform(
+            merchant_id = self.merchant_id(credentials),
+        )
+
+    def test_product_detail(self, transformer_harness: Harness, configs: YamlReader):
+        """토스쇼핑 상품 상세 정보 조회 결과를 변환하는 테스트."""
+        from linkmerce.core.toss.api.product.transform import ProductDetail
+        _configs = configs("toss.api.product_detail")
+        transformer_harness(ProductDetail).transform(
+            map_index = _configs["product_id"],
+        )
+
+    def test_item(self, transformer_harness: Harness, configs: YamlReader, credentials: YamlReader):
+        """토스쇼핑 상품 옵션 목록 조회 결과를 변환하는 테스트."""
+        from linkmerce.core.toss.api.product.transform import Item
+        _configs = configs("toss.api.item")
+        transformer_harness(Item).transform(
+            merchant_id = self.merchant_id(credentials),
+            map_index = _configs["product_id"],
+        )
+
+    def test_order(self, transformer_harness: Harness, credentials: YamlReader):
+        """토스쇼핑 주문 내역 조회 결과를 변환하는 테스트."""
+        from linkmerce.core.toss.api.order.transform import Order
+        transformer_harness(Order).transform(
+            merchant_id = self.merchant_id(credentials),
+        )
+
+    def test_settlement(self, transformer_harness: Harness):
+        """토스쇼핑 정산 내역 조회 결과를 변환하는 테스트."""
+        from linkmerce.core.toss.api.settlement.transform import Settlement
+        transformer_harness(Settlement).transform()

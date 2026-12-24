@@ -54,7 +54,7 @@ class Inventory(CoupangApi):
             로켓창고 재고 요약 목록
         """
         return (self.cursor_all(self.request_json_until_success, self.get_next_cursor)
-            .run(vendor_item_id=vendor_item_id, max_retries=max_retries))
+                .run(vendor_item_id=vendor_item_id, max_retries=max_retries))
 
     def get_next_cursor(self, response: dict, **context) -> str | None:
         """다음 페이지를 가리키는 `nextToken` 커서를 추출한다."""
@@ -137,7 +137,7 @@ class Order(CoupangApi):
             end_date = strpdate(start_date) + dt.timedelta(days=1)
 
         return (self.cursor_all(self.request_json_until_success, self.get_next_cursor)
-            .run(start_date=start_date, end_date=end_date, max_retries=max_retries))
+                .run(start_date=start_date, end_date=end_date, max_retries=max_retries))
 
     def get_next_cursor(self, response: dict, **context) -> str | None:
         """다음 페이지를 가리키는 `nextToken` 커서를 추출한다."""

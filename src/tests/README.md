@@ -546,7 +546,7 @@ smartstore/
 │   ├── order/
 │   │   ├── Order(SmartstoreApi)::extract
 │   │   │   ├── Order(DuckDBTransformer)::transform >> json
-│   │   │   └── OrderTime(Order)::transform >> json
+│   │   │   └── OrderTime(DuckDBTransformer)::transform >> json
 │   │   └── OrderStatus(SmartstoreApi)::extract
 │   │       └── OrderStatus(DuckDBTransformer)::transform >> json
 │   ├── settlement/
@@ -613,6 +613,29 @@ tiktok/
                 └── AsyncReport(DuckDBTransformer)::transform >> csv
 ```
 
+### Toss Shopping
+
+```bash
+toss/
+└── api/
+    ├── product/
+    │   ├── Product(TossShoppingApi)::extract
+    │   │   └── Product(DuckDBTransformer)::transform >> json
+    │   ├── ProductDetail(TossShoppingApi)::extract
+    │   │   └── ProductDetail(DuckDBTransformer)::transform
+    │   │       ├── ProductDetailParser(JsonTransformer)::transform
+    │   │       └── ItemDetailParser(JsonTransformer)::transform
+    │   └── Item(TossShoppingApi)::extract
+    │       └── Item(DuckDBTransformer)::transform
+    │           └── ItemParser(JsonTransformer)::transform
+    ├── order/
+    │   └── Order(TossShoppingApi)::extract
+    │       └── Order(DuckDBTransformer)::transform >> json
+    └── settlement/
+        └── Settlement(TossShoppingApi)::extract
+            └── Settlement(DuckDBTransformer)::transform >> json
+```
+
 ## 테스트 예시
 
 예를 들어, `coupang_ads` 마커를 가지는 `TestCoupangAds` 클래스의
@@ -636,7 +659,7 @@ src/
                         └── extract.json
 ```
 
-`Campaign(DuckDBTransformer)` 클래스에는 2개의 파서와 테이블이 할당되어 있기 때문에   
+`Campaign` 클래스에는 2개의 파서와 테이블이 할당되어 있기 때문에   
 각각에 대한 `parse()` 실행 결과 및 `SELECT *` 조회 결과를 저장한다.
 
 ```python
@@ -667,7 +690,7 @@ src/
                         └── extract.json
 ```
 
-`Order(DuckDBTransformer)` 클래스는 1개의 파서와 4개의 테이블이 할당되어 있다.
+`Order` 클래스는 1개의 파서와 4개의 테이블이 할당되어 있다.
 
 ```python
 class Order(DuckDBTransformer):
@@ -700,7 +723,7 @@ src/
                         └── extract.json
 ```
 
-`OrderTime(Order)` 클래스는 `Order(DuckDBTransformer)` 클래스와 동일한 Extractor를 공유하므로   
+`OrderTime` 클래스는 `Order` 클래스와 동일한 Extractor를 공유하므로
 같은 경로 아래에 `OrderTime/` 하위 경로가 추가된다.
 
 ```python

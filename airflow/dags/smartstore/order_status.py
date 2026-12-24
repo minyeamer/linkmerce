@@ -102,7 +102,7 @@ with DAG(
         from linkmerce.common.load import DuckDBConnection
         from linkmerce.api.smartstore.api import aggregated_order_status
         from dual_load import merge_table_from_duckdb
-        source = "smartstore_order_time"
+        source = "smartstore_order_status"
 
         with DuckDBConnection(tzinfo="Asia/Seoul") as conn:
             aggregated_order_status(

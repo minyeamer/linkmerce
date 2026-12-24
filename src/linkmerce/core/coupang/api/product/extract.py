@@ -82,15 +82,15 @@ class Product(CoupangApi):
             전체 또는 조건에 맞는 상품 목록
         """
         return (self.cursor_all(self.request_json_until_success, self.get_next_cursor)
-            .run(
-                business_type = business_type,
-                seller_product_id = seller_product_id,
-                seller_product_name = seller_product_name,
-                status = status,
-                manufacture = manufacture,
-                created_at = created_at,
-                max_retries = max_retries,
-            ))
+                .run(
+                    business_type = business_type,
+                    seller_product_id = seller_product_id,
+                    seller_product_name = seller_product_name,
+                    status = status,
+                    manufacture = manufacture,
+                    created_at = created_at,
+                    max_retries = max_retries,
+                ))
 
     def get_next_cursor(self, response: dict, **context) -> str | None:
         """다음 페이지를 가리키는 `nextToken` 커서를 추출한다."""
