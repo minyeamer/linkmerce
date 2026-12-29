@@ -110,6 +110,25 @@ WITH{#
   WHERE order_date BETWEEN {{ pg_batch_start_date() }} AND {{ pg_batch_end_date() }}
 ),{#
 
+#} toss_sales_daily AS (
+  SELECT
+      (CASE WHEN delivery_type = 2 THEN 'adop9001' ELSE 'shop0583' END) AS shop_id
+    , merchant_id::text AS account_no
+    , product_id
+    , product_quantity
+    , order_status
+    , order_quantity
+    , payment_amount
+    , supply_amount
+    , supply_cost
+    , delivery_fee
+    , NULL::integer AS ad_cost
+    , NULL::integer AS extra_cost
+    , order_date
+  FROM {{ ref('toss__sales_daily') }}
+  WHERE order_date BETWEEN {{ pg_batch_start_date() }} AND {{ pg_batch_end_date() }}
+),{#
+
 #} extra_sales_daily AS (
   SELECT
       shop_id
@@ -485,6 +504,8 @@ WITH{#
     (SELECT * FROM coupang_rfm_sales_daily)
     UNION ALL
     (SELECT * FROM cafe24_sales_daily)
+    UNION ALL
+    (SELECT * FROM toss_sales_daily)
     UNION ALL
     (SELECT * FROM extra_sales_daily)
     UNION ALL

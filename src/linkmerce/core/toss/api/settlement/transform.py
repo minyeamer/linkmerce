@@ -23,7 +23,7 @@ class Settlement(DuckDBTransformer):
         scope = "success.items",
         fields = [
             "orderId", "orderProductId", "merchantId", "transactionTs", "payoutDate",
-            "productId", "orderProductStatus", "stepType", "quantity", "orderProductPrice",
+            "productId", "stockId", "orderProductStatus", "stepType", "quantity", "orderProductPrice",
             "payFee", "payVat", "productFee", "productVat", "tossPayDiscount", "tossPayPoint",
             "settlementAmount", "deliveryFeeAmount",
             "shoppingDiscountToss", "shoppingDiscountMerchant", "payoutBaseDate",

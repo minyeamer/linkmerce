@@ -1355,11 +1355,11 @@ class TestTikTokAds:
 
 
 ###################################################################
-########################## Toss Shopping ##########################
+######################## Toss Shopping API ########################
 ###################################################################
 
-@pytest.mark.toss_shopping
-class TestTossShopping:
+@pytest.mark.toss_api
+class TestTossApi:
     """토스쇼핑 API 데이터 변환 테스트.
     - toss.api.product.Product
     - toss.api.product.Item
@@ -1405,3 +1405,24 @@ class TestTossShopping:
         """토스쇼핑 정산 내역 조회 결과를 변환하는 테스트."""
         from linkmerce.core.toss.api.settlement.transform import Settlement
         transformer_harness(Settlement).transform()
+
+
+###################################################################
+######################## Toss Shopping API ########################
+###################################################################
+
+@pytest.mark.toss_shopping
+class TestTossShopping:
+    """토스쇼핑 데이터 변환 테스트.
+    - toss.shopping.order.Order
+    """
+
+    def merchant_id(self, reader: YamlReader) -> int | str:
+        return reader("toss.shopping.0")["merchant_id"]
+
+    def test_order(self, transformer_harness: Harness, credentials: YamlReader):
+        """토스쇼핑 주문 내역 조회 결과를 변환하는 테스트."""
+        from linkmerce.core.toss.shopping.order.transform import Order
+        transformer_harness(Order).transform(
+            merchant_id = self.merchant_id(credentials),
+        )

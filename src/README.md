@@ -21,7 +21,7 @@ DuckDB 기반 변환을 거쳐 BigQuery, PostgreSQL, Google Sheets 같은 외부
 ## 한눈에 보기
 
 - **패키지명**: `linkmerce`
-- **버전**: `1.1.3`
+- **버전**: `1.1.4`
 - **Python**: `>=3.12`
 - **핵심 의존성**: `aiohttp`, `requests`, `duckdb`, `bs4`, `openpyxl`, `ruamel-yaml`, `tqdm`
 
@@ -279,7 +279,7 @@ core/{platform}/{hostname}/{category}/
 | `smartstore` | `api` | `order`, `settlement`, `product`, `bizdata` | 네이버 커머스 API | 주문, 정산, 상품, 통계 |
 | `smartstore` | `hcenter` | `catalog`, `pageview`, `sales` | 네이버 쇼핑파트너센터 | 매출, 방문 통계, 카탈로그/상품 |
 | `tiktok` | `api` | `ads` | 틱톡 API | 광고 |
-| `toss` | `api` | `order`, `settlement`, `product` | 카페24 API | 주문, 정산, 상품 |
+| `toss` | `api`, `shopping` | `order`, `settlement`, `product` | 토스쇼핑 API | 주문, 정산, 상품 |
 
 `core/` 경로의 플랫폼과 호스트명 조합은 `api/`의 하위 경로와 대응된다.
 

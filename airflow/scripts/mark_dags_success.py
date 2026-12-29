@@ -45,56 +45,58 @@ def last_multi_cron_utc(cron_exprs: list[str]) -> str:
 # `schedule=None`인 DAG은 제외
 SCHEDULED_DAGS = {
     # 매일 1회 ───────────────────────────────────────────────────────────────
-    "coupang_order_claim": last_cron_utc("30 0 * * *"), # 00:30 KST
-    "cj_loisparcel_invoice": last_cron_utc("0 2 * * *"), # 02:00 KST
-    "dable_ads": last_cron_utc("30 7 * * *"), # 07:30 KST
-    "google_ads": last_cron_utc("50 7 * * *"), # 07:50 KST
-    "meta_ads": last_cron_utc("40 7 * * *"), # 07:40 KST
-    "ebay_auction_ads": last_cron_utc("20 8 * * *"), # 08:20 KST
-    "coupang_settlement": last_cron_utc("30 8 * * *"), # 08:30 KST
-    "ebay_gmarket_ads": last_cron_utc("40 8 * * *"), # 08:40 KST
-    "tiktok_ads": last_cron_utc("10 9 * * *"), # 09:10 KST
-    "coupang_rocket_sales": last_cron_utc("1 9 * * *"), # 09:01 KST
-    "coupang_ads": last_cron_utc("5 9 * * *"), # 09:05 KST
-    "ebay_item": last_cron_utc("10 23 * * *"), # 23:10 KST
-    "naver_connect_sales": last_cron_utc("10 8 * * *"), # 08:10 KST
-    "naver_hcenter_login": last_cron_utc("0 1 * * *"), # 01:00 KST
-    "naver_brand_price": last_cron_utc("1 0 * * *"), # 00:01 KST
-    "naver_product_stock": last_cron_utc("0 3 * * *"), # 00:01 KST
     "postgres_partman_maintenance": last_cron_utc("0 0 * * *"), # 00:00 KST
-    "sabangnet_order": last_cron_utc("30 23 * * *"), # 매일 23:30
-    "smartstore_bizdata": last_cron_utc("10 8 * * *"), # 08:10 KST
+    # "naver_brand_price": last_cron_utc("1 0 * * *"), # 00:01 KST
+    "coupang_order_claim": last_cron_utc("30 0 * * *"), # 00:30 KST
+    # "naver_hcenter_login": last_cron_utc("0 1 * * *"), # 01:00 KST
+    "cj_loisparcel_invoice": last_cron_utc("0 2 * * *"), # 02:00 KST
+    # "naver_product_stock": last_cron_utc("0 3 * * *"), # 03:00 KST
     "searchad_login_gfa": last_cron_utc("0 5 * * *"), # 05:00 KST
     "searchad_report_gfa": last_cron_utc("20 5 * * *"), # 05:20 KST
     "searchad_report_sad": last_cron_utc("40 5 * * *"), # 05:40 KST
+    "dable_ads": last_cron_utc("30 7 * * *"), # 07:30 KST
+    "google_ads": last_cron_utc("50 7 * * *"), # 07:50 KST
+    "meta_ads": last_cron_utc("40 7 * * *"), # 07:40 KST
+    "toss_settlement": last_cron_utc("50 7 * * *"), # 07:50 KST
+    "naver_connect_sales": last_cron_utc("10 8 * * *"), # 08:10 KST
+    # "smartstore_bizdata": last_cron_utc("10 8 * * *"), # 08:10 KST
+    "ebay_auction_ads": last_cron_utc("20 8 * * *"), # 08:20 KST
+    "coupang_settlement": last_cron_utc("30 8 * * *"), # 08:30 KST
+    "ebay_gmarket_ads": last_cron_utc("40 8 * * *"), # 08:40 KST
+    "coupang_rocket_sales": last_cron_utc("1 9 * * *"), # 09:01 KST
+    "coupang_ads": last_cron_utc("5 9 * * *"), # 09:05 KST
+    "tiktok_ads": last_cron_utc("10 9 * * *"), # 09:10 KST
+    "ebay_item": last_cron_utc("10 23 * * *"), # 23:10 KST
+    "sabangnet_order": last_cron_utc("30 23 * * *"), # 23:30 KST
     # 매일 n회 ───────────────────────────────────────────────────────────────
     "ebay_order": last_multi_cron_utc("0 */1 * * *"), # 매일 1시간 간격
-    "naver_shop_rank": last_cron_utc("0 6-18 * * *"), # 06~18시 정각
-    "naver_cafe_search": last_cron_utc("0,10,20,30,40,50 8,9 * * *"), # 08~09시 10분 간격
-    "naver_main_search": last_cron_utc("0,10,20,30,40,50 8,9 * * *"), # 08~09시 10분 간격
+    # "naver_shop_rank": last_cron_utc("0 6-18 * * *"), # 06~18시 정각
+    # "naver_cafe_search": last_cron_utc("0,10,20,30,40,50 8,9 * * *"), # 08~09시 10분 간격
+    # "naver_main_search": last_cron_utc("0,10,20,30,40,50 8,9 * * *"), # 08~09시 10분 간격
     # 평일(월-금)만 ───────────────────────────────────────────────────────────
+    "searchad_contract": last_cron_utc("30 5 * * 1-5"), # 05:30 KST
+    "searchad_master_gfa": last_cron_utc("30 5 * * 1-5"), # 05:30 KST
     "sabangnet_account": last_cron_utc("20 22 * * 1-5"), # 22:20 KST
+    "toss_product": last_cron_utc("40 22 * * 1-5"), # 22:40 KST
     "cafe24_product": last_cron_utc("50 22 * * 1-5"), # 22:50 KST
     "coupang_product": last_cron_utc("0 23 * * 1-5"), # 23:00 KST
     "sabangnet_product": last_cron_utc("20 23 * * 1-5"), # 23:20 KST
     "smartstore_product": last_cron_utc("30 23 * * 1-5"), # 23:30 KST
-    "searchad_contract": last_cron_utc("30 5 * * 1-5"), # 05:30 KST
-    "searchad_master_gfa": last_cron_utc("30 5 * * 1-5"), # 05:30 KST
     "searchad_master_sad": last_cron_utc("40 23 * * 1-5"), # 23:40 KST
     # MultipleCronTriggerTimetable ──────────────────────────────────────────
-    "cj_eflexs_stock": last_cron_utc(["0 11,20 * * *", "30 17 * * *"]),
-    "coupang_rocket_inventory": last_cron_utc(["0 11,20 * * *", "30 17 * * *"]),
-    "ecount_inventory": last_cron_utc(["0 11,20 * * *", "30 17 * * *"]),
-    # ㄴ 매일 11:00 / 17:30 / 20:00
-    "ecount_product": last_cron_utc(["50 10 * * 1-5", "20 17 * * 1-5"]),
-    # ㄴ 평일 10:50 / 17:20
-    "sabangnet_invoice": last_multi_cron_utc(["30 10 * * 1-5", "30 14 * * 1-5", "50 23 * * 1-5"]),
-    # ㄴ 평일 10:30 / 14:30 / 23:50
     "cafe24_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
     "coupang_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
     "coupang_rocket_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
     "smartstore_order": last_multi_cron_utc(["*/10 9-19 * * 1-5", "0 0-8,20-23 * * 1-5", "0 * * * 0,6"]),
     # ㄴ 영업시간 10분 간격 / 그 외 1시간 간격
+    "sabangnet_invoice": last_multi_cron_utc(["30 10 * * 1-5", "30 14 * * 1-5", "50 23 * * 1-5"]),
+    # ㄴ 평일 10:30 / 14:30 / 23:50
+    "ecount_product": last_cron_utc(["50 10 * * 1-5", "20 17 * * 1-5"]),
+    # ㄴ 평일 10:50 / 17:20
+    "cj_eflexs_stock": last_cron_utc(["0 11,20 * * *", "30 17 * * *"]),
+    "coupang_rocket_inventory": last_cron_utc(["0 11,20 * * *", "30 17 * * *"]),
+    "ecount_inventory": last_cron_utc(["0 11,20 * * *", "30 17 * * *"]),
+    # ㄴ 매일 11:00 / 17:30 / 20:00
     "stock_report": last_cron_utc(["0 11 * * 1-5", "30 17 * * 1-5"]),
     # ㄴ 매일 11:00 / 17:30
 }

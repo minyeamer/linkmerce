@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS {{ product }} (
   , merchant_id BIGINT NOT NULL
   , product_name VARCHAR
   , brand_name VARCHAR
+  , category_id INTEGER
   , category_id1 INTEGER
   , category_name1 VARCHAR
   , category_id2 INTEGER
@@ -59,8 +60,8 @@ CREATE TABLE IF NOT EXISTS {{ product }} (
   , image_url VARCHAR
   , search_tags VARCHAR
   , is_single_option BOOLEAN
-  , delivery_type TINYINT
-  , delivery_method TINYINT
+  , delivery_type TINYINT -- {0: '일반배송', 1: '희망일배송', 2: '도착보장', 3: '배송없음'}
+  , delivery_method TINYINT -- {0: '일반배송', 1: '오늘출발'}
   , delivery_fee INTEGER
   , PRIMARY KEY (merchant_id, product_id)
 );
@@ -90,6 +91,7 @@ SELECT
   , merchantId AS merchant_id
   , productName AS product_name
   , brandName AS brand_name
+  , leafCategoryId AS category_id
   , categories."0".id AS category_id1
   , categories."0".name AS category_name1
   , categories."1".id AS category_id2
@@ -135,22 +137,6 @@ SELECT
   , item.quantity AS stock_quantity
 FROM {{ item_rows }}
 ON CONFLICT DO NOTHING;
-
--- ProductDetail: delivery_type
-SELECT *
-FROM UNNEST([
-    STRUCT(0 AS seq, 'NORMAL' AS code, '일반배송' AS name)
-  , STRUCT(1 AS seq, 'PREFERRED_DATE' AS code, '희망일배송' AS name)
-  , STRUCT(2 AS seq, 'ARRIVAL_GUARANTEED' AS code, '도착보장' AS name)
-  , STRUCT(3 AS seq, 'NO_DELIVERY' AS code, '배송없음' AS name)
-]);
-
--- ProductDetail: delivery_method
-SELECT *
-FROM UNNEST([
-    STRUCT(0 AS seq, 'NORMAL' AS code, '일반배송' AS name)
-  , STRUCT(1 AS seq, 'TODAY_DELIVERY' AS code, '오늘출발' AS name)
-]);
 
 
 -- Item: create

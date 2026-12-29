@@ -226,9 +226,13 @@ dbt_bigquery/models/intermediate/sales/
 │   ├── sabangnet__order_count
 │   └── sabangnet__sales_daily
 ├── smartstore/
-│   ├── relation__smt_opt_to_sbn_ids
 │   ├── smartstore__order_count
-│   └── smartstore__sales_daily
+│   ├── smartstore__sales_daily
+│   └── relation__smt_opt_to_sbn_ids
+├── toss/
+│   ├── toss__order_count
+│   ├── toss__sales_daily
+│   └── relation__tos_itm_to_sbn_ids
 └── core__sales_daily
 ```
 
@@ -344,7 +348,9 @@ dbt_bigquery/models/marts/product/
 ├── sabangnet__product_master
 ├── sabangnet__option_master
 ├── smartstore__product_master
-└── smartstore__option_master
+├── smartstore__option_master
+├── toss__product_master
+└── toss__item_master
 ```
 
 `product_master` 및 `option_master` 모델은 쿠팡, G마켓/옥션, 사방넷, 스마트스토어에 대해
@@ -529,8 +535,11 @@ airflow/dags/
 │   ├── master_sad.py (searchad_master_sad)
 │   ├── report_gfa.py (searchad_report_gfa)
 │   └── report_sad.py (searchad_report_sad)
-└── smartstore/
-    └── order.py (smartstore_order)
+├── smartstore/
+│   └── order.py (smartstore_order)
+└── toss/
+    ├── toss_order.py (toss_order)
+    └── toss_settlement.py (toss_order)
 ```
 
 로컬에서 전체 매출/광고 등을 일괄 갱신하기 위한 사용자 정의 selector도 제공된다.
@@ -543,6 +552,7 @@ airflow/dags/
 | `ebay_master` | G마켓/옥션 상품 목록 업데이트 |
 | `sabangnet_master` | 사방넷 상품/옵션 목록 업데이트 |
 | `smartstore_master` | 스마트스토어 상품/옵션 목록 업데이트 |
+| `toss_master` | 토스쇼핑 상품/옵션 목록 업데이트 |
 | `order_count` | 일별 주문 내역 업데이트 |
 | `sales` | 일별 매출 보고서 업데이트 |
 | `naver_sales` | 네이버 판매처별 경쟁사 매출 업데이트 |

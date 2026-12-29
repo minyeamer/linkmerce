@@ -226,7 +226,11 @@ dbt_postgres/models/intermediate/sales/
 ├── smartstore/
 │   ├── relation__smt_opt_to_sbn_ids
 │   ├── smartstore__order_count
-│   ├── smartstore__sales_daily
+│   └── smartstore__sales_daily
+├── toss/
+│   ├── relation__tos_itm_to_sbn_ids
+│   ├── toss__order_count
+│   └── toss__sales_daily
 └── core__sales_daily
 ```
 
@@ -359,10 +363,12 @@ dbt_postgres/models/marts/product/
 ├── sabangnet__product_master
 ├── sabangnet__option_master
 ├── smartstore__product_master
-└── smartstore__option_master
+├── smartstore__option_master
+├── toss__product_master
+└── toss__item_master
 ```
 
-`product_master` 및 `option_master` 모델은 쿠팡, G마켓/옥션, 사방넷, 스마트스토어에 대해
+`product_master`, `option_master`, `item_master` 모델은 쿠팡, G마켓/옥션, 사방넷, 스마트스토어, 토스쇼핑에 대해
 전체 상품 및 옵션 목록을 조회하기 위한 뷰 테이블을 생성한다.
 
 `product_master` 모델에는 유형 또는 상태 코드를 조합한 `sort_key`가 포함되며,
@@ -584,6 +590,9 @@ airflow/dags/
 │   ├── invoice.py (sabangnet_invoice)
 │   ├── order.py (sabangnet_order)
 │   └── product.py (sabangnet_product)
+├── toss/
+│   ├── order.py (toss_order)
+│   └── settlement.py (toss_order)
 ├── searchad/
 │   ├── contract.py (searchad_contract)
 │   ├── master_gfa.py (searchad_master_gfa)
@@ -604,6 +613,7 @@ airflow/dags/
 | `ebay_master` | G마켓/옥션 상품 목록 업데이트 |
 | `sabangnet_master` | 사방넷 상품/옵션 목록 업데이트 |
 | `smartstore_master` | 스마트스토어 상품/옵션 목록 업데이트 |
+| `toss_master` | 토스쇼핑 상품/옵션 목록 업데이트 |
 | `order_count` | 일별 주문 내역 업데이트 |
 | `sales` | 일별 매출 보고서 업데이트 |
 | `naver_sales` | 네이버 판매처별 경쟁사 매출 업데이트 |

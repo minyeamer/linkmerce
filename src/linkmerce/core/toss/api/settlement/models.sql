@@ -1,9 +1,10 @@
 -- Settlement: create
 CREATE TABLE IF NOT EXISTS {{ table }} (
-    order_product_id BIGINT NOT NULL
-  , order_id BIGINT NOT NULL
+    order_id BIGINT NOT NULL
+  , order_product_id BIGINT NOT NULL
   , merchant_id BIGINT NOT NULL
   , product_id BIGINT NOT NULL
+  , stock_id BIGINT
   , order_status TINYINT -- {0: '정상', 1: '취소'}
   , step_type TINYINT -- {0: '결제', 1: '환불'}
   , order_quantity INTEGER
@@ -25,10 +26,11 @@ CREATE TABLE IF NOT EXISTS {{ table }} (
 -- Settlement: bulk_insert
 INSERT INTO {{ table }}
 SELECT
-    orderProductId AS order_product_id
-  , orderId AS order_id
+    orderId AS order_id
+  , orderProductId AS order_product_id
   , merchantId AS merchant_id
   , productId AS product_id
+  , stockId AS stock_id
   , (CASE orderProductStatus
       WHEN 'CONFIRMED_ORDER' THEN 0
       WHEN 'CANCELED_PAYMENT' THEN 1

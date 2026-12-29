@@ -20,7 +20,7 @@ with DAG(
     doc_md = __doc__,
     tags = [
         "priority:high", "platform:naver-hcenter", "objective:login", "credentials:userid",
-        "schedule:daily", "time:night", "write:file"
+        "schedule:daily", "time:night", "write:file", "status:disabled"
     ],
 ) as dag:
 

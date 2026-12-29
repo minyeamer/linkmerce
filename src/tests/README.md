@@ -617,23 +617,29 @@ tiktok/
 
 ```bash
 toss/
-└── api/
-    ├── product/
-    │   ├── Product(TossShoppingApi)::extract
-    │   │   └── Product(DuckDBTransformer)::transform >> json
-    │   ├── ProductDetail(TossShoppingApi)::extract
-    │   │   └── ProductDetail(DuckDBTransformer)::transform
-    │   │       ├── ProductDetailParser(JsonTransformer)::transform
-    │   │       └── ItemDetailParser(JsonTransformer)::transform
-    │   └── Item(TossShoppingApi)::extract
-    │       └── Item(DuckDBTransformer)::transform
-    │           └── ItemParser(JsonTransformer)::transform
-    ├── order/
-    │   └── Order(TossShoppingApi)::extract
-    │       └── Order(DuckDBTransformer)::transform >> json
-    └── settlement/
-        └── Settlement(TossShoppingApi)::extract
-            └── Settlement(DuckDBTransformer)::transform >> json
+├── api/
+    ├─x TossShoppingApi(Extractor)::common
+│   ├── product/
+│   │   ├── Product(TossShoppingApi)::extract
+│   │   │   └── Product(DuckDBTransformer)::transform >> json
+│   │   ├── ProductDetail(TossShoppingApi)::extract
+│   │   │   └── ProductDetail(DuckDBTransformer)::transform
+│   │   │       ├── ProductDetailParser(JsonTransformer)::transform
+│   │   │       └── ItemDetailParser(JsonTransformer)::transform
+│   │   └── Item(TossShoppingApi)::extract
+│   │       └── Item(DuckDBTransformer)::transform
+│   │           └── ItemParser(JsonTransformer)::transform
+│   ├── order/
+│   │   └── Order(TossShoppingApi)::extract
+│   │       └── Order(DuckDBTransformer)::transform >> json
+│   └── settlement/
+│       └── Settlement(TossShoppingApi)::extract
+│           └── Settlement(DuckDBTransformer)::transform >> json
+└── shopping/
+    ├─x TossShopping(Extractor)::common
+    └── order/
+        └── Order(TossShopping)::extract
+            └── Order(DuckDBTransformer)::transform >> json
 ```
 
 ## 테스트 예시

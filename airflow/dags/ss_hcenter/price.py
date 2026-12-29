@@ -33,7 +33,7 @@ with DAG(
     tags = [
         "priority:medium", "platform:naver-hcenter",
         "objective:benchmark", "objective:product", "credentials:cookies",
-        "schedule:daily", "time:night", "write:append", "write:merge"
+        "schedule:daily", "time:night", "write:append", "write:merge", "status:disabled"
     ],
     doc_md = __doc__,
 ) as dag:

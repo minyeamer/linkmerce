@@ -353,6 +353,7 @@ def product_option(
             , P.merchant_id
             , COALESCE(D.product_name, P.product_name) AS product_name
             , COALESCE(D.brand_name, P.brand_name) AS brand_name
+            , D.category_id
             , D.category_id1
             , D.category_name1
             , D.category_id2

@@ -37,7 +37,7 @@ class ProductDetailParser(JsonTransformer):
     dtype = dict
     scope = "success"
     fields = [
-        "id", "merchantId", "productName", "brandName", "isSingleOption", "searchTags",
+        "id", "merchantId", "productName", "brandName", "isSingleOption", "searchTags", "leafCategoryId",
         {"categories": [{str(level): [{"id": None}, {"name": None}]} for level in range(5)]},
         {"productThumbnails.0.productThumbnailUrl": None},
         {"deliveryPolicy": ["deliveryType", "deliveryMethod", "deliveryFee"]},

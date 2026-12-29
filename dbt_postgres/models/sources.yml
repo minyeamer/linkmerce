@@ -154,6 +154,7 @@ sources:
       - name: nsh_prd_to_ctl_id
       - name: smt_opt_to_sbn_ids
       - name: smt_prd_to_sbn_ids
+      - name: tos_itm_to_sbn_ids
 
   - name: sabangnet
     schema: sabangnet
@@ -216,3 +217,13 @@ sources:
       - name: adgroup
       - name: ad
       - name: report
+
+  - name: toss
+    schema: toss
+    tables:
+      - name: merchant
+      - name: product
+      - name: item
+      - name: order
+      - name: order_item
+      - name: settlement

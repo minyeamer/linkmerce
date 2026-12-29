@@ -51,7 +51,8 @@ airflow/
 │   ├── sabangnet/
 │   ├── searchad/
 │   ├── smartstore/
-│   └── ss_hcenter/
+│   ├── ss_hcenter/
+│   └── toss/
 ├── files/
 ├── logs/
 ├── plugins/
@@ -326,6 +327,14 @@ Dag 파일명과 Dag ID는 다를 수 있다.
 | `naver_brand_price` | 매일 `00:01` | 네이버 브랜드 상품 가격 ETL |
 | `naver_product_catalog` | 트리거 전용 | 네이버 카탈로그-상품 매핑 ETL |
 
+### 토스쇼핑 (toss)
+
+| Dag ID | 스케줄 | 역할 |
+| --- | --- | --- |
+| `toss_order` | 수동 실행 | 토스쇼핑 주문 ETL |
+| `toss_settlement` | 매일 `07:50` | 토스쇼핑 정산 ETL |
+| `toss_product` | 평일 `22:40` | 토스쇼핑 상품 옵션 ETL |
+
 ### 기타
 
 하위 경로로 분류하지 않은 Dag은 `dags/` 경로 아래에 배치한다.
@@ -377,7 +386,7 @@ platform: [
     cafe24, cj-eflexs, cj-loisparcel, coupang-ads, coupang-api, coupang-wing, dable,
     auction-ad, gmarket-adc, esmplus, ecount, google-ads, gsheets,
     meta-ads, naver-hcenter, naver-main, naver-shop, postgres,
-    sabangnet, searchad, smartstore, "tiktok-ads"
+    sabangnet, searchad, smartstore, tiktok-ads, toss, toss-api
 ]
 plugin: [ dbt, playwright, rest-api ]
 priority: [ high, medium, low ]

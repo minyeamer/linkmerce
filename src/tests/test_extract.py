@@ -2047,11 +2047,11 @@ class TestTiktokAds:
 
 
 ###################################################################
-########################## Toss Shopping ##########################
+######################## Toss Shopping API ########################
 ###################################################################
 
-@pytest.mark.toss_shopping
-class TestTossShopping:
+@pytest.mark.toss_api
+class TestTossApi:
     """토스쇼핑 API 데이터 추출 테스트.
     - toss.api.product.Product
     - toss.api.product.Item
@@ -2116,4 +2116,37 @@ class TestTossShopping:
             start_date = _configs.get("start_date", yesterday),
             end_date = _configs.get("end_date", yesterday),
             date_type = _configs.get("date_type", "PAYOUT_DATE"),
+        )
+
+
+###################################################################
+########################## Toss Shopping ##########################
+###################################################################
+
+@pytest.mark.toss_shopping
+class TestTossShopping:
+    """토스쇼핑 데이터 추출 테스트.
+    - toss.shopping.order.Order
+    """
+
+    def credentials(self, reader: YamlReader) -> dict:
+        info = reader("toss.shopping.0")
+        return {
+            "cookies": info["cookies"],
+            "configs": {
+                "merchant_id": info["merchant_id"],
+                "merchant_uid": info["merchant_uid"],
+            }
+        }
+
+    def test_order(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
+        """토스쇼핑 주문 내역을 조회하는 테스트."""
+        from linkmerce.core.toss.shopping.order.extract import Order
+        _configs = options("toss.shopping.order")
+        Order(
+            **self.credentials(credentials),
+            parser = dump_extract(Order, format="json"),
+        ).extract(
+            start_date = _configs.get("start_date", yesterday),
+            end_date = _configs.get("end_date", yesterday),
         )

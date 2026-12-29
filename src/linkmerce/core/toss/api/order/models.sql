@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS {{ order }} (
 );
 
 CREATE TABLE IF NOT EXISTS {{ delivery }} (
-    order_product_id BIGINT NOT NULL
-  , order_id BIGINT NOT NULL
+    order_id BIGINT NOT NULL
+  , order_product_id BIGINT NOT NULL
   , merchant_id BIGINT NOT NULL
   , invoice_no VARCHAR
   , order_status VARCHAR
@@ -24,8 +24,8 @@ CREATE TABLE IF NOT EXISTS {{ delivery }} (
 );
 
 CREATE TABLE IF NOT EXISTS {{ detail }} (
-    order_product_id BIGINT NOT NULL
-  , order_id BIGINT NOT NULL
+    order_id BIGINT NOT NULL
+  , order_product_id BIGINT NOT NULL
   , merchant_id BIGINT NOT NULL
   , product_id BIGINT NOT NULL
   , item_id BIGINT NOT NULL
@@ -72,8 +72,8 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO {{ delivery }}
 SELECT
-    orderProductId AS order_product_id
-  , orderId AS order_id
+    orderId AS order_id
+  , orderProductId AS order_product_id
   , $merchant_id AS merchant_id
   , shippingTrackingNumber AS invoice_no
   , orderProductStatus AS order_status
@@ -94,8 +94,8 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO {{ detail }}
 SELECT
-    orderProductId AS order_product_id
-  , orderId AS order_id
+    orderId AS order_id
+  , orderProductId AS order_product_id
   , $merchant_id AS merchant_id
   , productId AS product_id
   , productItemId AS item_id

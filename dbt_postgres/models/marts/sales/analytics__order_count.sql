@@ -93,6 +93,21 @@ WITH{#
   WHERE order_date BETWEEN DS_START_DATE AND DS_END_DATE
 ),{#
 
+#} toss_order_count AS (
+  SELECT
+      order_id::text AS order_id
+    , order_product_id::text AS product_order_id
+    , (CASE WHEN delivery_type = 2 THEN 'adop9001' ELSE 'shop0583' END) AS shop_id
+    , merchant_id::text AS account_no
+    , product_id
+    , product_quantity
+    , order_status
+    , order_quantity
+    , order_date
+  FROM {{ ref('toss__order_count') }}
+  WHERE order_date BETWEEN DS_START_DATE AND DS_END_DATE
+),{#
+
 #} order_count AS (
   SELECT
       order_id
@@ -114,6 +129,8 @@ WITH{#
     (SELECT * FROM coupang_rfm_order_count)
     UNION ALL
     (SELECT * FROM cafe24_order_count)
+    UNION ALL
+    (SELECT * FROM toss_order_count)
   ) AS t_
   WHERE order_status = 0 AND order_quantity != 0
 ){#

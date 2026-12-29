@@ -133,10 +133,10 @@ models:
   # intermediate > sales > cafe24
 
   - name: "cafe24__order_count"
-    description: "카페24 주문내역에서 SKU별 주문수량을 집계하기 위해 주문번호 단위로 정리한 일별 파티션 모델"
+    description: "카페24 주문내역에서 SKU별 주문건수를 집계하기 위해 주문번호 단위로 정리한 일별 파티션 모델"
 
   - name: "cafe24__sales_daily"
-    description: "카페24 주문내역에서 SKU별 판매수량, 결제금액, 비용을 집계하기 위해 품목코드 단위로 정리한 일별 파티션 모델"
+    description: "카페24 주문내역에서 SKU별 판매수량, 결제금액, 비용을 집계하기 위해 품번코드 단위로 정리한 일별 파티션 모델"
 
   - name: "relation__c24_var_to_sbn_ids"
     description: "카페24 품목코드와 사방넷 품번코드 매핑 테이블에서 누락된 신규 옵션을 상품번호와 옵션명으로 자동 매칭한 모델"
@@ -181,6 +181,17 @@ models:
 
   - name: "relation__smt_opt_to_sbn_ids"
     description: "스마트스토어 옵션코드와 사방넷 품번코드 매핑 테이블에서 누락된 신규 옵션을 사방넷 매핑 규칙에 따라 자동 매칭한 모델"
+
+  # intermediate > sales > toss
+
+  - name: "toss__order_count"
+    description: "토스쇼핑 주문내역에서 SKU별 주문건수를 집계하기 위해 주문번호 단위로 정리한 일별 파티션 모델"
+
+  - name: "toss__sales_daily"
+    description: "토스쇼핑 주문내역에서 SKU별 판매수량, 결제금액, 비용을 집계하기 위해 품번코드 단위로 정리한 일별 파티션 모델"
+
+  - name: "relation__tos_itm_to_sbn_ids"
+    description: "토스쇼핑 옵션코드와 사방넷 품번코드 매핑 테이블에서 누락된 신규 옵션을 상품번호와 옵션명으로 자동 매칭한 모델"
 
   # intermediate > stock
 
@@ -277,6 +288,12 @@ models:
 
   - name: "smartstore__product_master"
     description: "스마트스토어 상품 테이블에서 코드를 한글 라벨로 바꾸고 순번을 추가한 마스터 모델"
+
+  - name: "toss__product_master"
+    description: "토스쇼핑 상품 테이블에서 코드를 한글 라벨로 바꾸고 순번을 추가한 마스터 모델"
+
+  - name: "toss__item_master"
+    description: "토스쇼핑 옵션 테이블과 상품 테이블을 결합하고 최초 및 최종 주문일시를 추가한 마스터 모델"
 
   # marts > sales
 

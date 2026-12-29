@@ -315,6 +315,16 @@ selectors:
       method: fqn
       value: intermediate.summary.smartstore__sales_summary
 
+  # Airflow Dags - toss
+  - name: toss_order
+    description: "'toss_order', 'toss_settlement' Dag 실행 후 토스쇼핑 주문 내역 변동을 매출에 반영"
+    definition:
+      union:
+        - method: path
+          value: models/intermediate/sales/toss
+        - method: fqn
+          value: intermediate.sales.core__sales_daily
+
   # Airflow Dags - tiktok_ads
   - name: tiktok_ads
     description: "'tiktok_ads' Dag 실행 후 틱톡 광고 목록 및 실적 변동을 매출에 반영"
@@ -480,6 +490,14 @@ selectors:
           value: marts.product.smartstore__product_master
         - method: fqn
           value: marts.product.smartstore__option_master
+  - name: toss_master
+    description: "토스쇼핑 상품/옵션 목록 업데이트"
+    definition:
+      union:
+        - method: fqn
+          value: marts.product.toss__product_master
+        - method: fqn
+          value: marts.product.toss__item_master
 
   # Custom - sales
   - name: order_count

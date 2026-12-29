@@ -1362,6 +1362,13 @@ CREATE TABLE IF NOT EXISTS relation.smt_prd_to_sbn_ids (
   , PRIMARY KEY (product_id)
 );
 
+-- [토스쇼핑 옵션 - 사방넷 묶음상품 관계]
+CREATE TABLE IF NOT EXISTS relation.tos_itm_to_sbn_ids (
+    item_id BIGINT NOT NULL -- 옵션ID
+  , bundle_product_ids TEXT NOT NULL -- 연결품번코드
+  , PRIMARY KEY (item_id)
+);
+
 -- ============================================================
 -- sabangnet (사방넷)
 -- ============================================================
@@ -2029,6 +2036,7 @@ CREATE TABLE IF NOT EXISTS toss.merchant (
   , corp_name TEXT -- 운영사업자
   , team_name TEXT -- 영업팀
   , bundle_brand_ids TEXT -- 연결브랜드ID
+  , commission_rate FLOAT8 -- 수수료율
   , order_start_date DATE -- 주문집계시작일
   , PRIMARY KEY (merchant_id)
 );
@@ -2039,6 +2047,7 @@ CREATE TABLE IF NOT EXISTS toss.product (
   , merchant_id BIGINT NOT NULL -- 상점ID
   , product_name TEXT -- 상품명
   , brand_name TEXT -- 브랜드
+  , category_id INTEGER -- 카테고리ID
   , category_id1 INTEGER -- 카테고리ID1
   , category_name1 TEXT -- 카테고리명1
   , category_id2 INTEGER -- 카테고리ID2
@@ -2082,44 +2091,23 @@ CREATE TABLE IF NOT EXISTS toss.item (
 -- [토스쇼핑 주문]
 CREATE TABLE IF NOT EXISTS toss.order (
     order_id BIGINT NOT NULL -- 주문ID
-  , merchant_id BIGINT NOT NULL -- 상점ID
-  , order_type SMALLINT -- 주문유형
-  , orderer_name TEXT -- 주문자이름
-  , zip_code TEXT -- 우편번호
-  , order_dt TIMESTAMP NOT NULL -- 주문일시
-  , PRIMARY KEY (order_dt, merchant_id, order_id)
-) PARTITION BY RANGE (order_dt);
-
--- [토스쇼핑 주문 배송]
-CREATE TABLE IF NOT EXISTS toss.order_delivery (
-    order_product_id BIGINT NOT NULL -- 주문상품ID
-  , order_id BIGINT NOT NULL -- 주문ID
-  , merchant_id BIGINT NOT NULL -- 상점ID
-  , invoice_no TEXT -- 송장번호
-  , order_status TEXT -- 주문상품상태
-  , order_status_type SMALLINT -- 주문상태유형
-  , order_dt TIMESTAMP NOT NULL -- 주문일시
-  , dispatch_dt TIMESTAMP -- 발송처리일시
-  , confirm_dt TIMESTAMP -- 구매확정일시
-  , cancel_dt TIMESTAMP -- 주문취소일시
-  , PRIMARY KEY (order_dt, merchant_id, order_product_id)
-) PARTITION BY RANGE (order_dt);
-
--- [토스쇼핑 주문 상세]
-CREATE TABLE IF NOT EXISTS toss.order_detail (
-    order_product_id BIGINT NOT NULL -- 주문상품ID
-  , order_id BIGINT NOT NULL -- 주문ID
+  , order_product_id BIGINT NOT NULL -- 주문상품ID
   , merchant_id BIGINT NOT NULL -- 상점ID
   , product_id BIGINT NOT NULL -- 상품ID
   , item_id BIGINT NOT NULL -- 옵션ID
+  , invoice_no TEXT -- 송장번호
+  , order_status TEXT -- 주문상품상태
+  , order_status_type SMALLINT -- 주문상태유형
+  , delivery_type SMALLINT -- 배송유형
+  , is_ad_click BOOLEAN -- 전환여부
   , order_quantity INTEGER -- 주문수량
-  , payment_amount BIGINT -- 주문금액
-  , total_discount_price BIGINT -- 총 할인금액
-  , toss_shopping_discount BIGINT -- 토스쇼핑 자체 할인금액
-  , toss_pay_discount BIGINT -- 토스페이 할인금액
-  , toss_pay_point BIGINT -- 토스포인트 사용 금액
-  , delivery_fee BIGINT -- 배송비
+  , payment_amount INTEGER -- 주문금액
+  , delivery_fee INTEGER -- 배송비
   , order_dt TIMESTAMP NOT NULL -- 주문일시
+  , dispatch_dt TIMESTAMP -- 발송처리일시
+  , delivery_dt TIMESTAMP -- 배송완료일시
+  , confirm_dt TIMESTAMP -- 구매확정일시
+  , cancel_dt TIMESTAMP -- 주문취소일시
   , PRIMARY KEY (order_dt, merchant_id, order_product_id)
 ) PARTITION BY RANGE (order_dt);
 
@@ -2128,11 +2116,10 @@ CREATE TABLE IF NOT EXISTS toss.order_item (
     product_id BIGINT NOT NULL -- 상품ID
   , item_id BIGINT NOT NULL -- 옵션ID
   , merchant_id BIGINT NOT NULL -- 상점ID
-  , stock_id BIGINT -- 재고ID
   , product_name TEXT -- 상품명
   , item_name TEXT -- 옵션명
-  , origin_price BIGINT -- 정상가
-  , sale_price BIGINT -- 판매가
+  , delivery_type SMALLINT -- 배송유형
+  , sales_price INTEGER -- 판매가
   , first_order_dt TIMESTAMP -- 최초주문일시
   , last_order_dt TIMESTAMP -- 최종주문일시
   , PRIMARY KEY (merchant_id, item_id)
@@ -2140,10 +2127,11 @@ CREATE TABLE IF NOT EXISTS toss.order_item (
 
 -- [토스쇼핑 정산]
 CREATE TABLE IF NOT EXISTS toss.settlement (
-    order_product_id BIGINT NOT NULL -- 주문상품ID
-  , order_id BIGINT NOT NULL -- 주문ID
+    order_id BIGINT NOT NULL -- 주문ID
+  , order_product_id BIGINT NOT NULL -- 주문상품ID
   , merchant_id BIGINT NOT NULL -- 상점ID
   , product_id BIGINT NOT NULL -- 상품ID
+  , stock_id BIGINT -- 재고ID
   , order_status SMALLINT -- 정산 주문 상품 상태
   , step_type SMALLINT -- 정산 단계 유형
   , order_quantity INTEGER -- 주문수량
@@ -2289,7 +2277,5 @@ SELECT public.bootstrap_daily_partitions('ss_hcenter.pageview',			      'ymd',		
 SELECT public.bootstrap_daily_partitions('ss_hcenter.price',			        'created_at',			    '2025-07-19 00:00:00',	'1 day',  35);
 SELECT public.bootstrap_daily_partitions('ss_hcenter.sales',			        'payment_date',			  '2023-07-20',				    '1 day',  35);
 SELECT public.bootstrap_daily_partitions('tiktok_ads.report',			        'ymd',			          '2026-05-14',				    '1 day',  35);
-SELECT public.bootstrap_daily_partitions('toss.order',			              'order_dt',			      '2026-10-14 00:00:00',  '1 day',  35);
-SELECT public.bootstrap_daily_partitions('toss.order_delivery',		        'order_dt',			      '2026-10-14 00:00:00',  '1 day',  35);
-SELECT public.bootstrap_daily_partitions('toss.order_detail',		          'order_dt',			      '2026-10-14 00:00:00',  '1 day',  35);
-SELECT public.bootstrap_daily_partitions('toss.settlement',	              'payment_dt',			    '2026-10-14 00:00:00',  '1 day',  35);
+SELECT public.bootstrap_daily_partitions('toss.order',			              'order_dt',			      '2024-07-01 00:00:00',  '1 day',  35);
+SELECT public.bootstrap_daily_partitions('toss.settlement',	              'payment_dt',			    '2024-07-01 00:00:00',  '1 day',  35);
