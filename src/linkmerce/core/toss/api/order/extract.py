@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 
 class Order(TossShoppingApi):
-    """토스쇼핑 주문 내역을 수집하는 클래스
+    """토스쇼핑 주문 내역을 수집하는 클래스.
 
     - **Menu**: 주문 > 전체 주문 조회 > 특정 기간 조회
     - **API**: https://shopping-fep.toss.im/api/v3/shopping-fep/orders/v2

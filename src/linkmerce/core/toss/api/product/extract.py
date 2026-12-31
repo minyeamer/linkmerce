@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 
 class Product(TossShoppingApi):
-    """토스쇼핑 상품 목록을 수집하는 클래스
+    """토스쇼핑 상품 목록을 수집하는 클래스.
 
     - **Menu**: 상품 > 내 상품
     - **API**: https://shopping-fep.toss.im/api/v3/shopping-fep/products/v2
@@ -63,7 +63,7 @@ class Product(TossShoppingApi):
 
 
 class ProductDetail(TossShoppingApi):
-    """토스쇼핑 상품 상세 정보를 수집하는 클래스
+    """토스쇼핑 상품 상세 정보를 수집하는 클래스.
 
     - **Menu**: 상품 > 내 상품 > 상품 상세
     - **API**: https://shopping-fep.toss.im/api/v3/shopping-fep/products/{product_id}/v3
@@ -124,7 +124,7 @@ class ProductDetail(TossShoppingApi):
 
 
 class Item(TossShoppingApi):
-    """토스쇼핑 상품 옵션 목록을 수집하는 클래스
+    """토스쇼핑 상품 옵션 목록을 수집하는 클래스.
 
     - **Menu**: 상품 > 내 상품 > 상품 상세
     - **API**: https://shopping-fep.toss.im/api/v3/shopping-fep/product-items/grouped-by-products

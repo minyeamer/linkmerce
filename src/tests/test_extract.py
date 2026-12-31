@@ -2126,6 +2126,10 @@ class TestTossApi:
 @pytest.mark.toss_shopping
 class TestTossShopping:
     """토스쇼핑 데이터 추출 테스트.
+    - toss.shopping.ads.Campaign
+    - toss.shopping.ads.AdSet
+    - toss.shopping.ads.Ad
+    - toss.shopping.ads.PerformanceReport
     - toss.shopping.order.Order
     """
 
@@ -2138,6 +2142,64 @@ class TestTossShopping:
                 "merchant_uid": info["merchant_uid"],
             }
         }
+
+    def test_campaign(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """토스쇼핑 광고 캠페인 목록을 조회하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.extract import Campaign
+        _configs = options("toss.shopping.campaign")
+        Campaign(
+            **self.credentials(credentials),
+            parser = dump_extract(Campaign, format="json"),
+        ).extract(
+            start_date = _configs.get("start_date", ":last_7_days:"),
+            end_date = _configs.get("end_date", ":last_7_days:"),
+            is_deleted = _configs.get("is_deleted", False),
+        )
+
+    def test_ad_set(self, configs: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """토스쇼핑 광고세트 목록을 조회하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.extract import AdSet
+        _configs = configs("toss.shopping.ad_set")
+        AdSet(
+            **self.credentials(credentials),
+            parser = dump_extract(AdSet, format="json", map_index=_configs["campaign_id"]),
+        ).extract(
+            campaign_id = _configs["campaign_id"],
+            start_date = _configs.get("start_date", ":last_7_days:"),
+            end_date = _configs.get("end_date", ":last_7_days:"),
+            is_deleted = _configs.get("is_deleted", False),
+        )
+
+    def test_ad(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable):
+        """토스쇼핑 광고 목록을 조회하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.extract import Ad
+        _configs = options("toss.shopping.ad")
+        index = "{},{}".format(_configs["ad_target"]["campaign_id"], _configs["ad_target"]["ad_set_id"])
+        Ad(
+            **self.credentials(credentials),
+            parser = dump_extract(Ad, format="json", map_index=index),
+        ).extract(
+            ad_target = _configs["ad_target"],
+            start_date = _configs.get("start_date", ":last_7_days:"),
+            end_date = _configs.get("end_date", ":last_7_days:"),
+            is_deleted = _configs.get("is_deleted", False),
+        )
+
+    def test_performance_report(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
+        """토스쇼핑 광고 성과 보고서를 생성 및 다운로드하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.extract import PerformanceReport
+        _configs = options("toss.shopping.performance_report")
+        PerformanceReport(
+            **self.credentials(credentials),
+            parser = dump_extract(PerformanceReport, format="xlsx"),
+        ).extract(
+            report_name = _configs.get("report_name", "새 성과 보고서"),
+            start_date = _configs.get("start_date", yesterday),
+            end_date = _configs.get("end_date", yesterday),
+            dimensions = _configs.get("dimensions", None),
+            metrics = _configs.get("metrics", None),
+            report_options = _configs.get("report_options", None),
+        )
 
     def test_order(self, options: YamlReader, credentials: YamlReader, dump_extract: Callable, yesterday: dt.date):
         """토스쇼핑 주문 내역을 조회하는 테스트."""

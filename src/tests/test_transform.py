@@ -1408,17 +1408,58 @@ class TestTossApi:
 
 
 ###################################################################
-######################## Toss Shopping API ########################
+########################## Toss Shopping ##########################
 ###################################################################
 
 @pytest.mark.toss_shopping
 class TestTossShopping:
     """토스쇼핑 데이터 변환 테스트.
+    - toss.shopping.ads.Campaign
+    - toss.shopping.ads.AdSet
+    - toss.shopping.ads.Ad
+    - toss.shopping.ads.PerformanceReport
     - toss.shopping.order.Order
     """
 
     def merchant_id(self, reader: YamlReader) -> int | str:
         return reader("toss.shopping.0")["merchant_id"]
+
+    def test_campaign(self, transformer_harness: Harness, credentials: YamlReader):
+        """토스쇼핑 광고 캠페인 목록을 변환하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.transform import Campaign
+        transformer_harness(Campaign).transform(
+            merchant_id = self.merchant_id(credentials),
+        )
+
+    def test_ad_set(self, transformer_harness: Harness, configs: YamlReader, credentials: YamlReader):
+        """토스쇼핑 광고세트 목록을 변환하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.transform import AdSet
+        _configs = configs("toss.shopping.ad_set")
+        transformer_harness(AdSet).transform(
+            merchant_id = self.merchant_id(credentials),
+            map_index = _configs["campaign_id"],
+        )
+
+    def test_ad(self, transformer_harness: Harness, configs: YamlReader, credentials: YamlReader):
+        """토스쇼핑 광고 목록을 변환하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.transform import Ad
+        _configs = configs("toss.shopping.ad")
+        index = "{},{}".format(_configs["ad_target"]["campaign_id"], _configs["ad_target"]["ad_set_id"])
+        transformer_harness(Ad).transform(
+            merchant_id = self.merchant_id(credentials),
+            ad_target = {
+                "campaign_id": _configs["ad_target"]["campaign_id"],
+                "ad_set_id": _configs["ad_target"]["ad_set_id"],
+            },
+            map_index = index,
+        )
+
+    def test_performance_report(self, transformer_harness: Harness, credentials: YamlReader):
+        """토스쇼핑 광고 성과 보고서를 변환하는 테스트."""
+        from linkmerce.core.toss.shopping.ads.transform import PerformanceReport
+        transformer_harness(PerformanceReport).transform(
+            merchant_id = self.merchant_id(credentials),
+        )
 
     def test_order(self, transformer_harness: Harness, credentials: YamlReader):
         """토스쇼핑 주문 내역 조회 결과를 변환하는 테스트."""

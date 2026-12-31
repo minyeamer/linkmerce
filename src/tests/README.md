@@ -618,7 +618,7 @@ tiktok/
 ```bash
 toss/
 ├── api/
-    ├─x TossShoppingApi(Extractor)::common
+│   ├─x TossShoppingApi(Extractor)::common
 │   ├── product/
 │   │   ├── Product(TossShoppingApi)::extract
 │   │   │   └── Product(DuckDBTransformer)::transform >> json
@@ -637,6 +637,17 @@ toss/
 │           └── Settlement(DuckDBTransformer)::transform >> json
 └── shopping/
     ├─x TossShopping(Extractor)::common
+    ├── ads/
+    │   ├─x TossShoppingAds(TossShopping)::extract
+    │   ├─x _AdManagement(TossShoppingAds)::extract
+    │   ├── Campaign(_AdManagement)::extract
+    │   │   └── Campaign(DuckDBTransformer)::transform >> json
+    │   ├── AdSet(_AdManagement)::extract
+    │   │   └── AdSet(DuckDBTransformer)::transform >> json
+    │   ├── Ad(_AdManagement)::extract
+    │   │   └── Ad(DuckDBTransformer)::transform >> json
+    │   └── PerformanceReport(TossShoppingAds)::extract
+    │       └── PerformanceReport(DuckDBTransformer)::transform >> excel
     └── order/
         └── Order(TossShopping)::extract
             └── Order(DuckDBTransformer)::transform >> json

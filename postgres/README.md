@@ -129,6 +129,7 @@ ${POSTGRES_DATA_DIR:-./data} -> /var/lib/postgresql
 | `ss_hcenter` | 네이버 쇼핑파트너센터 데이터 |
 | `tiktok_ads` | 틱톡 광고 데이터 |
 | `toss` | 토스쇼핑 주문 및 상품 데이터 |
+| `toss_ads` | 토스쇼핑 광고 데이터 |
 | `partman` | `pg_partman` 관리 객체 |
 | `test` | 적재 기능 검증용 테이블 |
 

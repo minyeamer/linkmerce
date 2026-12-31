@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 
 class Order(TossShopping):
-    """토스쇼핑 주문 내역을 수집하는 클래스
+    """토스쇼핑 주문 내역을 수집하는 클래스.
 
     - **Menu**: 주문 > 전체 주문 조회 > 특정 기간 조회
     - **API**: https://api-public.toss.im/api-public/v3/shopping-order/order/histories
@@ -18,12 +18,16 @@ class Order(TossShopping):
 
     Attributes
     ----------
+    **NOTE** 인스턴스 생성 시 `cookies` 인자로 로그인 쿠키 문자열을 반드시 전달해야 한다.
+
+    Attributes
+    ----------
     **NOTE** 인스턴스 생성 시 `configs` 인자로 아래 설정값들을 반드시 전달해야 한다.
 
-    access_key: str
-        토스쇼핑 어드민을 통해 발급받은 access key
-    secret_key: str
-        토스쇼핑 어드민을 통해 발급받은 secret key
+    merchant_id: int | str
+        토스쇼핑 상점 ID
+    merchant_uid: int | str
+        토스쇼핑 계정 ID
 
     **NOTE** 인스턴스 생성 시 `options` 인자로 `CursorAll` Task 옵션을 전달할 수 있다.
 
@@ -87,3 +91,6 @@ class Order(TossShopping):
             **({"cursor": next_cursor, "cursorDirection": "NEXT"} if next_cursor else dict()),
             "menuName": "shopping-seller-toss-im.전체주문조회.특정기간조회",
         }
+
+    def build_request_headers(self, **kwargs):
+        return self.get_request_headers() | {"referer": (self.origin + "/orders/overview")}

@@ -28,6 +28,7 @@ CREATE SCHEMA IF NOT EXISTS smartstore; -- smt
 CREATE SCHEMA IF NOT EXISTS ss_hcenter; -- ssh
 CREATE SCHEMA IF NOT EXISTS tiktok_ads; -- tka
 CREATE SCHEMA IF NOT EXISTS toss; -- tos
+CREATE SCHEMA IF NOT EXISTS toss_ads; -- toa
 
 CREATE SCHEMA IF NOT EXISTS analytics; -- dbt/models/marts/**
 CREATE SCHEMA IF NOT EXISTS transformed; -- dbt/models/intermediate/**
@@ -2151,6 +2152,81 @@ CREATE TABLE IF NOT EXISTS toss.settlement (
 ) PARTITION BY RANGE (payment_dt);
 
 -- ============================================================
+-- toss_ads (토스쇼핑 광고)
+-- ============================================================
+
+-- [토스쇼핑 광고 캠페인]
+CREATE TABLE IF NOT EXISTS toss_ads.campaign (
+    campaign_id BIGINT NOT NULL -- 캠페인ID
+  , campaign_name TEXT -- 캠페인명
+  , merchant_id BIGINT NOT NULL -- 상점ID
+  , objective TEXT -- 운영방식
+  , delivery_status TEXT -- 상태
+  , is_enabled BOOLEAN -- 노출여부
+  , is_deleted BOOLEAN -- 삭제여부
+  , daily_budget INTEGER -- 일예산
+  , start_date DATE -- 시작일
+  , end_date DATE -- 종료일
+  , single_ad_set_id BIGINT -- 광고세트ID
+  , PRIMARY KEY (campaign_id)
+);
+
+-- [토스쇼핑 광고그룹]
+CREATE TABLE IF NOT EXISTS toss_ads.ad_set (
+    ad_set_id BIGINT NOT NULL -- 광고세트ID
+  , ad_set_name TEXT -- 광고세트명
+  , merchant_id BIGINT NOT NULL -- 상점ID
+  , campaign_id BIGINT NOT NULL -- 캠페인ID
+  , bidding_strategy TEXT -- 입찰방식
+  , delivery_status TEXT -- 상태
+  , is_enabled BOOLEAN -- 노출여부
+  , is_deleted BOOLEAN -- 삭제여부
+  , daily_budget INTEGER -- 일예산
+  , unit_price INTEGER -- 입찰가
+  , target_roas INTEGER -- 목표광고수익률
+  , PRIMARY KEY (ad_set_id)
+);
+
+-- [토스쇼핑 광고]
+CREATE TABLE IF NOT EXISTS toss_ads.ad (
+    ad_id BIGINT NOT NULL -- 광고ID
+  , merchant_id BIGINT NOT NULL -- 상점ID
+  , campaign_id BIGINT NOT NULL -- 캠페인ID
+  , ad_set_id BIGINT NOT NULL -- 광고세트ID
+  , product_id BIGINT NOT NULL -- 상품ID
+  , item_id BIGINT NOT NULL -- 옵션ID
+  , product_name TEXT -- 상품명
+  , item_name TEXT -- 옵션명
+  , image_url TEXT -- 이미지주소
+  , is_enabled BOOLEAN -- 노출여부
+  , is_deleted BOOLEAN -- 삭제여부
+  , item_count INTEGER -- 재고수량
+  , recommend_price INTEGER -- 상품판매가
+  , PRIMARY KEY (ad_id)
+);
+
+-- [토스쇼핑 광고 성과 보고서]
+CREATE TABLE IF NOT EXISTS toss_ads.report (
+    merchant_id BIGINT NOT NULL -- 상점ID
+  , campaign_id BIGINT NOT NULL -- 캠페인ID
+  , ad_set_id BIGINT NOT NULL -- 광고세트ID
+  , ad_id BIGINT NOT NULL -- 광고ID
+  , product_id BIGINT NOT NULL -- 상품ID
+  , item_id BIGINT NOT NULL -- 옵션ID
+  , impression_count INTEGER -- 노출수
+  , click_count INTEGER -- 클릭수
+  , ad_cost INTEGER -- 광고비
+  , sold_quantity INTEGER -- 전환판매수량
+  , direct_sold_quantity INTEGER -- 직접전환판매수량
+  , conv_count INTEGER -- 전환주문건수
+  , direct_conv_count INTEGER -- 직접전환주문건수
+  , conv_amount INTEGER -- 전환거래액
+  , direct_conv_amount INTEGER -- 직접전환거래액
+  , ymd DATE NOT NULL -- 날짜
+  , PRIMARY KEY (ymd, merchant_id, ad_id, item_id)
+) PARTITION BY RANGE (ymd);
+
+-- ============================================================
 -- pg_partman 일별 파티션 초기화
 -- ============================================================
 
@@ -2279,3 +2355,4 @@ SELECT public.bootstrap_daily_partitions('ss_hcenter.sales',			        'payment_
 SELECT public.bootstrap_daily_partitions('tiktok_ads.report',			        'ymd',			          '2026-05-14',				    '1 day',  35);
 SELECT public.bootstrap_daily_partitions('toss.order',			              'order_dt',			      '2024-07-01 00:00:00',  '1 day',  35);
 SELECT public.bootstrap_daily_partitions('toss.settlement',	              'payment_dt',			    '2024-07-01 00:00:00',  '1 day',  35);
+SELECT public.bootstrap_daily_partitions('toss_ads.report',			          'ymd',				        '2025-09-22',				    '1 day',  35);

@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 
 class Settlement(TossShoppingApi):
-    """토스쇼핑 정산 내역을 수집하는 클래스
+    """토스쇼핑 정산 내역을 수집하는 클래스.
 
     - **Menu**: 정산 > 정산 내역
     - **API**: https://shopping-fep.toss.im/api/v3/shopping-fep/settlement-steps
